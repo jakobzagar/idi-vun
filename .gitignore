@@ -29,3 +29,6 @@ Desktop.ini
 # Lokalna navodila za agente v korenu repozitorija.
 /AGENTS.md
 /CLAUDE.md
+
+# Generirana Prisma Client koda.
+backend/src/generated/prisma/
