@@ -1,0 +1,31 @@
+{
+    "name": "idi-vun",
+    "version": "0.0.0",
+    "private": true,
+    "workspaces": [
+        "frontend",
+        "backend",
+        "shared"
+    ],
+    "scripts": {
+        "dev": "npm run dev --workspace=frontend",
+        "build": "npm run build --workspaces --if-present",
+        "lint": "npm run lint --workspaces --if-present",
+        "preview": "npm run preview --workspace=frontend",
+        "dev:frontend": "npm run dev --workspace=frontend",
+        "dev:backend": "npm run dev --workspace=backend",
+        "start": "npm run start --workspace=backend",
+        "typecheck": "npm run typecheck --workspaces --if-present",
+        "dev:all": "node scripts/dev.mjs",
+        "check": "npm run lint && npm run typecheck",
+        "lint:fix": "npm run lint:fix --workspaces --if-present",
+        "build:frontend": "npm run build --workspace=frontend",
+        "build:backend": "npm run build --workspace=backend",
+        "env:setup": "node scripts/setup_env.mjs",
+        "clean": "npm run clean --workspaces --if-present",
+        "rebuild": "npm run clean && npm run build"
+    },
+    "engines": {
+        "node": ">=24.0.0"
+    }
+}
