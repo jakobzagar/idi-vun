@@ -1,0 +1,107 @@
+# idi-vun
+
+**idi-vun** je projekt spletne platforme za odkrivanje in spremljanje dogodkov po Sloveniji.
+
+**Avtorji:** Filip Gračner, Jakob Rozman, Jakob Žagar, Tjaš Žerovnik, David Motoh, Urh Jelen
+
+## Trenutno stanje
+
+Projekt ima pripravljeno osnovno razvojno okolje:
+
+- Frontend: React 19, TypeScript, Vite 8 in Tailwind CSS 4; začetna stran z demonstracijskim števcem.
+- Backend: Node.js, TypeScript in Express 5; endpoint `GET /api/health`, ki vrne `{"status":"ok"}`.
+- npm workspaces s skupnim korenskim `package-lock.json`.
+- Preverjanje tipov, ESLint in produkcijska gradnja za obe aplikaciji.
+
+Paket `shared` je še brez implementacije. Podatkovna baza, prijava in funkcionalnosti dogodkov še niso implementirane. Mapa za GitHub Actions je pripravljena, CI workflow še ni dodan.
+
+## Načrtovane funkcionalnosti
+
+- Iskanje dogodkov in filtriranje po kraju, datumu ter kategoriji.
+- Uporabniški profili in prijava udeležbe na dogodkih.
+- Deljenje, komentiranje in ocenjevanje fotografij.
+- Ocene in recenzije dogodkov.
+- Personalizirana priporočila dogodkov.
+
+## Struktura
+
+```text
+idi-vun/
+├── frontend/
+│   ├── src/
+│   ├── .env.example
+│   └── package.json
+├── backend/
+│   ├── src/
+│   ├── .env.example
+│   └── package.json
+├── shared/
+├── .github/workflows/
+├── package.json
+└── package-lock.json
+```
+
+## Lokalni zagon
+
+Potrebuješ Node.js 24 ali novejši in npm. Vse ukaze izvajaj iz korena repozitorija.
+
+```bash
+git clone https://github.com/jakobzagar/idi-vun.git
+cd idi-vun
+npm ci
+npm run env:setup
+```
+
+Ob prvem zagonu ustvari `.env` datoteki iz vzorcev; obstoječe lokalne nastavitve ohrani.
+
+Obe aplikaciji lahko zaženeš skupaj z `npm run dev:all`; `Ctrl+C` ustavi oba strežnika.
+
+Za ločen zagon v prvem terminalu zaženi frontend:
+
+```bash
+npm run dev
+```
+
+V drugem terminalu zaženi backend:
+
+```bash
+npm run dev:backend
+```
+
+Frontend je privzeto na `http://localhost:5173`, backend pa na `http://localhost:3000`. Delovanje API-ja preveri na `http://localhost:3000/api/health`.
+
+## Okoljske spremenljivke
+
+| Datoteka | Spremenljivka | Privzeta vrednost | Namen |
+| --- | --- | --- | --- |
+| `frontend/.env` | `VITE_API_BASE_URL` | `/api` | Predvidena osnova za klice API-ja; trenutna stran je še ne uporablja. |
+| `backend/.env` | `PORT` | `3000` | Vrata API-strežnika. |
+
+Vite v razvoju preusmerja zahteve `/api` na `http://localhost:3000`. Ob spremembi vrat backenda posodobi proxy v `frontend/vite.config.ts`. Za produkcijo je treba usmerjanje API-ja nastaviti ločeno.
+
+Dejanski `.env` datoteki Git ignorira, vzorca `.env.example` pa se verzionirata. Spremenljivke `VITE_` so javne v brskalniku. Po spremembi okolja ponovno zaženi ustrezni razvojni strežnik.
+
+## Ukazi
+
+| Ukaz | Namen |
+| --- | --- |
+| `npm run dev:all` | Hkrati zažene frontend in backend; ob koncu enega ustavi oba. |
+| `npm run env:setup` | Ustvari manjkajoči `.env` datoteki iz vzorcev in ohrani obstoječi. |
+| `npm run dev` | Zažene razvojni strežnik frontenda. |
+| `npm run dev:frontend` | Enakovreden ukaz za zagon frontenda. |
+| `npm run dev:backend` | Zažene backend s samodejnim ponovnim zagonom ob spremembah. |
+| `npm run typecheck` | Preveri TypeScript tipe v obeh aplikacijah. |
+| `npm run check` | Izvede lint in preverjanje tipov. |
+| `npm run lint:fix` | Samodejno popravi težave, ki jih ESLint zna odpraviti. |
+| `npm run lint` | Preveri obe aplikaciji z ESLint. |
+| `npm run build` | Preveri tipe in zgradi aplikaciji v `frontend/dist/` in `backend/dist/`. |
+| `npm run build:frontend` | Preveri tipe in zgradi samo frontend. |
+| `npm run build:backend` | Preveri tipe in zgradi samo backend. |
+| `npm run clean` | Odstrani mapi `frontend/dist/` in `backend/dist/`. |
+| `npm run rebuild` | Počisti rezultate gradnje in ponovno zgradi obe aplikaciji. |
+| `npm run preview` | Lokalno prikaže predhodno zgrajeni frontend. |
+| `npm start` | Zažene predhodno zgrajeni backend. |
+
+Za posamezen paket uporabi npr. `npm run build --workspace=frontend`. Odvisnosti dodajaj ciljnemu paketu z `npm install <paket> --workspace=backend` oziroma `--workspace=frontend`.
+
+Avtomatizirani testi in ukaz `npm test` še niso nastavljeni.

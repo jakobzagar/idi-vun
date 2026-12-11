@@ -1,0 +1,31 @@
+# Odvisnosti npm v korenu in vseh workspace paketih.
+node_modules/
+
+# Rezultati gradnje posameznih paketov.
+dist/
+
+# Dnevniki izvajanja in napak.
+logs/
+*.log
+
+# Lokalne nastavitve in skrivnosti; vzorci ostanejo v repozitoriju.
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+
+# Osebne nastavitve urejevalnikov; skupni seznam razširitev je dovoljen.
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Datoteke, ki jih ustvari operacijski sistem.
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# Lokalna navodila za agente v korenu repozitorija.
+/AGENTS.md
+/CLAUDE.md
