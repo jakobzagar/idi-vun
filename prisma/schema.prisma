@@ -1,0 +1,155 @@
+
+generator client {
+    provider = "prisma-client"
+    output   = "../backend/src/generated/prisma"
+}
+
+generator erd {
+    provider = "prisma-erd-generator"
+    output   = "../docs/database/database-erd.mmd"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+enum AttendanceStatus {
+    GOING
+    MAYBE
+    NOT_GOING
+}
+
+model User {
+    id           String   @id @default(uuid()) @db.Uuid
+    email        String   @unique
+    passwordHash String
+    username     String   @unique
+    createdAt    DateTime @default(now()) @db.Timestamptz(3)
+    updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+    createdEvents Event[]      @relation("EventCreator")
+    attendances   Attendance[]
+    photos        Photo[]
+    comments      Comment[]
+    ratings       Rating[]
+}
+
+model Event {
+    id          String   @id @default(uuid()) @db.Uuid
+    title       String
+    description String?  @db.Text
+    startAt     DateTime @db.Timestamptz(3)
+    endAt       DateTime? @db.Timestamptz(3)
+    createdById String?  @db.Uuid
+    locationId  String?  @db.Uuid
+    createdAt   DateTime @default(now()) @db.Timestamptz(3)
+    updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+    creator    User?          @relation("EventCreator", fields: [createdById], references: [id], onDelete: SetNull)
+    location   Location?      @relation(fields: [locationId], references: [id], onDelete: SetNull)
+    categories EventCategory[]
+    attendances Attendance[]
+    photos     Photo[]
+    ratings    Rating[]
+
+    @@index([startAt])
+    @@index([locationId])
+}
+
+model Category {
+    id          String   @id @default(uuid()) @db.Uuid
+    name        String   @unique
+    slug        String   @unique
+    description String?  @db.Text
+    createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+    events EventCategory[]
+}
+
+model EventCategory {
+    eventId    String @db.Uuid
+    categoryId String @db.Uuid
+
+    event    Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+    category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+    @@id([eventId, categoryId])
+    @@index([categoryId])
+}
+
+model Location {
+    id          String   @id @default(uuid()) @db.Uuid
+    name        String
+    address     String?
+    city        String
+    postalCode  String?
+    countryCode String   @default("SI")
+    latitude    Float?
+    longitude   Float?
+    createdAt   DateTime @default(now()) @db.Timestamptz(3)
+    updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+    events Event[]
+
+    @@index([city])
+}
+
+model Attendance {
+    id        String           @id @default(uuid()) @db.Uuid
+    userId    String           @db.Uuid
+    eventId   String           @db.Uuid
+    status    AttendanceStatus @default(GOING)
+    createdAt DateTime         @default(now()) @db.Timestamptz(3)
+    updatedAt DateTime         @updatedAt @db.Timestamptz(3)
+
+    user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+    event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+    @@unique([userId, eventId])
+    @@index([eventId, status])
+}
+
+model Photo {
+    id        String   @id @default(uuid()) @db.Uuid
+    userId    String   @db.Uuid
+    eventId   String   @db.Uuid
+    imageUrl  String   @db.Text
+    caption   String?  @db.Text
+    createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+    user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+    event    Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+    comments Comment[]
+
+    @@index([eventId, createdAt])
+}
+
+model Comment {
+    id        String   @id @default(uuid()) @db.Uuid
+    userId    String   @db.Uuid
+    photoId   String   @db.Uuid
+    content   String   @db.Text
+    createdAt DateTime @default(now()) @db.Timestamptz(3)
+    updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+    user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+    photo Photo @relation(fields: [photoId], references: [id], onDelete: Cascade)
+
+    @@index([photoId, createdAt])
+}
+
+model Rating {
+    id        String   @id @default(uuid()) @db.Uuid
+    userId    String   @db.Uuid
+    eventId   String   @db.Uuid
+    score     Int
+    review    String?  @db.Text
+    createdAt DateTime @default(now()) @db.Timestamptz(3)
+    updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+    user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+    event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+    @@unique([userId, eventId])
+    @@index([eventId, score])
+}
