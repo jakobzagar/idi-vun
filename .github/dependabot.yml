@@ -1,0 +1,45 @@
+version: 2
+updates:
+    - package-ecosystem: "npm"
+      directory: "/"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+          time: "07:00"
+          timezone: "Europe/Ljubljana"
+      commit-message:
+          prefix: "chore"
+          include: "scope"
+      groups:
+          prisma:
+              patterns:
+                  - "prisma"
+                  - "@prisma/*"
+          react:
+              patterns:
+                  - "react"
+                  - "react-dom"
+                  - "@types/react"
+                  - "@types/react-dom"
+          tooling:
+              dependency-type: "development"
+              update-types:
+                  - "minor"
+                  - "patch"
+
+    - package-ecosystem: "github-actions"
+      directory: "/"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+          time: "07:00"
+          timezone: "Europe/Ljubljana"
+      commit-message:
+          prefix: "ci"
+      groups:
+          actions:
+              patterns:
+                  - "*"
+              update-types:
+                  - "minor"
+                  - "patch"
