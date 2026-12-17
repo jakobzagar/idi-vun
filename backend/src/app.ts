@@ -1,9 +1,22 @@
-import express from 'express'
+import express from "express";
+import { prisma } from "./lib/prisma.js";
 
-export const app = express()
+export const app = express();
 
-app.use(express.json())
+app.use(express.json());
 
-app.get('/api/health', (_request, response) => {
-    response.json({ status: 'ok' })
-})
+app.get("/api/health", async (_request, response) => {
+    try {
+        await prisma.$queryRaw`SELECT 1`;
+
+        response.json({
+            status: "ok",
+            database: "connected",
+        });
+    } catch {
+        response.status(503).json({
+            status: "error",
+            database: "disconnected",
+        });
+    }
+});
