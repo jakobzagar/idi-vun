@@ -1,0 +1,50 @@
+openapi: 3.0.3
+info:
+    title: idi-vun API
+    version: 0.0.0
+tags:
+    - name: Health
+      description: Stanje strežnika
+paths:
+    /api/health:
+        get:
+            tags: [Health]
+            summary: Preveri delovanje API-ja in povezavo z bazo
+            description: Prijava ni potrebna. Endpoint nima vhodnih podatkov.
+            security: []
+            responses:
+                "200":
+                    description: API in baza delujeta
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Health"
+                            example:
+                                status: ok
+                                database: connected
+                "503":
+                    description: Baza ni dosegljiva
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Health"
+                            example:
+                                status: error
+                                database: disconnected
+components:
+    securitySchemes:
+        bearerAuth:
+            type: http
+            scheme: bearer
+            bearerFormat: JWT
+    schemas:
+        Health:
+            type: object
+            required: [status, database]
+            properties:
+                status:
+                    type: string
+                    enum: [ok, error]
+                database:
+                    type: string
+                    enum: [connected, disconnected]
