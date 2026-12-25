@@ -28,3 +28,17 @@ export function createRefreshToken(userId: string): string {
     expiresIn: REFRESH_TOKEN_TTL_SECONDS,
   });
 }
+
+// Vrne id uporabnika ali null, če je token neveljaven ali potekel.
+export function verifyAccessToken(token: string): string | null {
+    try {
+        const payload = jwt.verify(token, accessSecret, { algorithms: ["HS256"] });
+        return typeof payload === "string" ? null : (payload.sub ?? null);
+    } catch (error) {
+        // zajema tudi TokenExpiredError
+        if (error instanceof jwt.JsonWebTokenError) {
+            return null;
+        }
+        throw error;
+    }
+}
