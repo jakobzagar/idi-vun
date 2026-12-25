@@ -3,9 +3,10 @@ import { z } from "zod";
 const MIN_PASSWORD_LENGTH = 8;
 // bcrypt upošteva samo prvih 72 bajtov gesla
 const MAX_PASSWORD_BYTES = 72;
+const emailSchema = z.string().trim().toLowerCase().pipe(z.email());
 
 export const registerSchema = z.object({
-    email: z.string().trim().toLowerCase().pipe(z.email()),
+    email: emailSchema,
     username: z
         .string()
         .regex(/^[A-Za-z0-9_]{3,30}$/, "Dovoljenih je 3 do 30 znakov: črke, številke in podčrtaj"),
@@ -19,3 +20,11 @@ export const registerSchema = z.object({
 });
 
 export type RegisterInput = z.output<typeof registerSchema>;
+
+// pravila za dolžino gesla veljajo samo pri registraciji
+export const loginSchema = z.object({
+    email: emailSchema,
+    password: z.string().min(1),
+});
+
+export type LoginInput = z.output<typeof loginSchema>;

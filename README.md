@@ -77,6 +77,8 @@ Frontend je privzeto na `http://localhost:5173`, backend pa na `http://localhost
 | `frontend/.env` | `VITE_API_BASE_URL` | `/api` | Predvidena osnova za klice API-ja; trenutna stran je še ne uporablja. |
 | `backend/.env` | `PORT` | `3000` | Vrata API-strežnika. |
 | `backend/.env` | `FRONTEND_URL` | `http://localhost:5173` |
+| `backend/.env` | `JWT_ACCESS_SECRET` | – | Skrivnost za podpisovanje access tokenov (obvezna). |
+| `backend/.env` | `JWT_REFRESH_SECRET` | – | Skrivnost za podpisovanje refresh tokenov (obvezna). |
 
 Vite v razvoju preusmerja zahteve `/api` na `http://localhost:3000`. Ob spremembi vrat backenda posodobi proxy v `frontend/vite.config.ts`. Za produkcijo je treba usmerjanje API-ja nastaviti ločeno.
 
