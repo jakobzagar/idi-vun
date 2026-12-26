@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from "node:crypto";
 import jwt from "jsonwebtoken";
 
 const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
@@ -26,13 +27,28 @@ export function createRefreshToken(userId: string): string {
   return jwt.sign({}, refreshSecret, {
     subject: userId,
     expiresIn: REFRESH_TOKEN_TTL_SECONDS,
+    // brez jti bi bila tokena, izdana v isti sekundi, enaka
+    jwtid: randomUUID(),
   });
 }
 
-// Vrne id uporabnika ali null, če je token neveljaven ali potekel.
+// V bazi hranimo samo hash, da ukradeni podatki ne omogočajo prijave.
+export function hashToken(token: string): string {
+    return createHash("sha256").update(token).digest("hex");
+}
+
 export function verifyAccessToken(token: string): string | null {
+    return verifyToken(token, accessSecret);
+}
+
+export function verifyRefreshToken(token: string): string | null {
+    return verifyToken(token, refreshSecret);
+}
+
+// Vrne id uporabnika ali null, če je token neveljaven ali potekel.
+function verifyToken(token: string, secret: string): string | null {
     try {
-        const payload = jwt.verify(token, accessSecret, { algorithms: ["HS256"] });
+        const payload = jwt.verify(token, secret, { algorithms: ["HS256"] });
         return typeof payload === "string" ? null : (payload.sub ?? null);
     } catch (error) {
         // zajema tudi TokenExpiredError
