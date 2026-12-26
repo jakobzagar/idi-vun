@@ -7,6 +7,9 @@ import { corsMiddleware } from "./middleware/cors.js";
 import { docsRoutes } from "./routes/docs_routes.js";
 export const app = express();
 
+// število posrednikov pred strežnikom; brez tega bi si vsi uporabniki delili isti IP pri omejevanju
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS ?? 0));
+
 app.use(corsMiddleware);
 app.use(express.json());
 app.use(cookieParser());

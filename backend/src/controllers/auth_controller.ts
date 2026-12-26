@@ -1,4 +1,5 @@
 import type { CookieOptions, Request, Response } from "express";
+import { readEnv } from "../lib/env.js";
 import { REFRESH_TOKEN_TTL_SECONDS } from "../lib/token.js";
 import type { LoginInput, RegisterInput } from "../schemas/auth_schema.js";
 import {
@@ -10,11 +11,12 @@ import {
 } from "../services/auth_service.js";
 
 const REFRESH_COOKIE_NAME = "refreshToken";
+const LOCAL_HOSTNAMES = ["localhost", "127.0.0.1"];
 // brskalnik piškotek izbriše le, če se možnosti ujemajo s tistimi ob nastavitvi
 const REFRESH_COOKIE_OPTIONS: CookieOptions = {
   httpOnly: true,
-  // lokalni razvoj teče prek HTTP
-  secure: process.env.NODE_ENV === "production",
+  // samo lokalni razvoj teče prek HTTP
+  secure: !LOCAL_HOSTNAMES.includes(new URL(readEnv("FRONTEND_URL")).hostname),
   sameSite: "strict",
   path: "/api/auth",
 };

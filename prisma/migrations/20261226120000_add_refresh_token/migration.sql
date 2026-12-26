@@ -4,6 +4,8 @@ CREATE TABLE "RefreshToken" (
     "tokenHash" TEXT NOT NULL,
     "userId" UUID NOT NULL,
     "expiresAt" TIMESTAMPTZ(3) NOT NULL,
+    "previousTokenHash" TEXT,
+    "rotatedAt" TIMESTAMPTZ(3),
 
     CONSTRAINT "RefreshToken_pkey" PRIMARY KEY ("id")
 );
