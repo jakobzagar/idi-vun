@@ -1,10 +1,39 @@
 import type { Request, Response } from "express";
-import type { ListEventsQuery } from "../schemas/event_schema.js";
-import { listEvents } from "../services/event_service.js";
+import type { EventIdParams, ListEventsQuery, UpdateEventInput } from "../schemas/event_schema.js";
+import { listEvents, updateEvent } from "../services/event_service.js";
 
 export async function getEvents(
     request: Request<Request["params"], unknown, unknown, ListEventsQuery>,
     response: Response,
 ) {
     response.json(await listEvents(request.query));
+}
+
+export async function patchEvent(
+    request: Request<EventIdParams, unknown, UpdateEventInput>,
+    response: Response,
+) {
+    const result = await updateEvent(request.params.id, request.body);
+
+    if (!result) {
+        sendEventNotFound(response);
+        return;
+    }
+
+    if ("invalidField" in result) {
+        const { invalidField: field, message } = result;
+        response.status(400).json({
+            error: {
+                message: "Neveljavni vhodni podatki",
+                fields: [{ location: "body", field, message }],
+            },
+        });
+        return;
+    }
+
+    response.json(result.event);
+}
+
+function sendEventNotFound(response: Response) {
+    response.status(404).json({ error: { message: "Dogodek ne obstaja" } });
 }

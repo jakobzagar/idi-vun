@@ -1,6 +1,11 @@
 import type { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
-import type { ListEventsQuery } from "../schemas/event_schema.js";
+import type { ListEventsQuery, UpdateEventInput } from "../schemas/event_schema.js";
+
+const CATEGORIES_SELECT = {
+    select: { category: { select: { id: true, name: true, slug: true } } },
+    orderBy: { category: { name: "asc" } },
+} satisfies Prisma.Event$categoriesArgs;
 
 const EVENT_LIST_SELECT = {
     id: true,
@@ -8,10 +13,29 @@ const EVENT_LIST_SELECT = {
     startAt: true,
     endAt: true,
     location: { select: { id: true, name: true, address: true, city: true } },
-    categories: {
-        select: { category: { select: { id: true, name: true, slug: true } } },
-        orderBy: { category: { name: "asc" } },
+    categories: CATEGORIES_SELECT,
+} satisfies Prisma.EventSelect;
+
+const EVENT_DETAILS_SELECT = {
+    id: true,
+    title: true,
+    description: true,
+    startAt: true,
+    endAt: true,
+    createdAt: true,
+    updatedAt: true,
+    location: {
+        select: {
+            id: true,
+            name: true,
+            address: true,
+            city: true,
+            latitude: true,
+            longitude: true,
+        },
     },
+    categories: CATEGORIES_SELECT,
+    creator: { select: { id: true, username: true } },
 } satisfies Prisma.EventSelect;
 
 export async function listEvents({ page, limit, past }: ListEventsQuery) {
@@ -30,10 +54,7 @@ export async function listEvents({ page, limit, past }: ListEventsQuery) {
     ]);
 
     return {
-        events: events.map((event) => ({
-            ...event,
-            categories: event.categories.map(({ category }) => category),
-        })),
+        events: events.map(flattenCategories),
         page,
         limit,
         total,
@@ -46,7 +67,78 @@ function createPeriodFilter(past: boolean, now: Date): Prisma.EventWhereInput {
     return { OR: [{ endAt: boundary }, { endAt: null, startAt: boundary }] };
 }
 
+// Izpusti vmesno tabelo, da odgovor vsebuje samo kategorije.
+function flattenCategories<Category, Event extends { categories: { category: Category }[] }>(
+    event: Event,
+) {
+    return { ...event, categories: event.categories.map(({ category }) => category) };
+}
+
 // Vrne null, če dogodek ne obstaja.
 export async function getEventCreator(id: string) {
     return prisma.event.findUnique({ where: { id }, select: { createdById: true } });
+}
+
+// Vrne null, če dogodek ne obstaja, in invalidField, če podatki niso skladni z bazo.
+export async function updateEvent(id: string, input: UpdateEventInput) {
+    const { categoryIds, location, ...fields } = input;
+
+    return prisma.$transaction(async (transaction) => {
+        const current = await transaction.event.findUnique({
+            where: { id },
+            select: { startAt: true, endAt: true, locationId: true },
+        });
+        if (!current) {
+            return null;
+        }
+
+        const startAt = fields.startAt ?? current.startAt;
+        const endAt = fields.endAt === undefined ? current.endAt : fields.endAt;
+        if (endAt && endAt < startAt) {
+            return { invalidField: "endAt", message: "Konec ne sme biti pred začetkom" };
+        }
+
+        if (categoryIds) {
+            const found = await transaction.category.count({ where: { id: { in: categoryIds } } });
+            if (found !== categoryIds.length) {
+                return { invalidField: "categoryIds", message: "Kategorija ne obstaja" };
+            }
+        }
+
+        const data: Prisma.EventUpdateInput = { ...fields };
+        if (categoryIds) {
+            data.categories = {
+                deleteMany: {},
+                create: categoryIds.map((categoryId) => ({
+                    category: { connect: { id: categoryId } },
+                })),
+            };
+        }
+        // staro lokacijo lahko uporablja tudi drug dogodek, zato je ne spreminjamo
+        if (location !== undefined) {
+            data.location = location ? { create: location } : { disconnect: true };
+        }
+
+        const event = await transaction.event.update({
+            where: { id },
+            data,
+            select: EVENT_DETAILS_SELECT,
+        });
+        if (location !== undefined) {
+            await deleteUnusedLocation(transaction, current.locationId);
+        }
+
+        return { event: flattenCategories(event) };
+    });
+}
+
+async function deleteUnusedLocation(
+    transaction: Prisma.TransactionClient,
+    locationId: string | null,
+) {
+    if (locationId) {
+        await transaction.location.deleteMany({
+            where: { id: locationId, events: { none: {} } },
+        });
+    }
 }
