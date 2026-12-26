@@ -1,13 +1,36 @@
-import type { Request, Response } from "express";
+import type { CookieOptions, Request, Response } from "express";
 import { REFRESH_TOKEN_TTL_SECONDS } from "../lib/token.js";
 import type { LoginInput, RegisterInput } from "../schemas/auth_schema.js";
 import {
   getUserById,
   loginUser,
+  refreshSession,
   registerUser,
+  revokeRefreshToken,
 } from "../services/auth_service.js";
 
 const REFRESH_COOKIE_NAME = "refreshToken";
+// brskalnik piškotek izbriše le, če se možnosti ujemajo s tistimi ob nastavitvi
+const REFRESH_COOKIE_OPTIONS: CookieOptions = {
+  httpOnly: true,
+  // lokalni razvoj teče prek HTTP
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "strict",
+  path: "/api/auth",
+};
+
+function setRefreshCookie(response: Response, refreshToken: string) {
+  response.cookie(REFRESH_COOKIE_NAME, refreshToken, {
+    ...REFRESH_COOKIE_OPTIONS,
+    maxAge: REFRESH_TOKEN_TTL_SECONDS * 1000,
+  });
+}
+
+function readRefreshCookie(request: Request): string | null {
+  const token: unknown = request.cookies[REFRESH_COOKIE_NAME];
+  // cookie-parser vrednosti s predpono "j:" pretvori v objekt
+  return typeof token === "string" ? token : null;
+}
 
 export async function register(
   request: Request<Request["params"], unknown, RegisterInput>,
@@ -38,15 +61,31 @@ export async function login(
     return;
   }
 
-  response.cookie(REFRESH_COOKIE_NAME, result.refreshToken, {
-    httpOnly: true,
-    // lokalni razvoj teče prek HTTP
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    path: "/api/auth",
-    maxAge: REFRESH_TOKEN_TTL_SECONDS * 1000,
-  });
+  setRefreshCookie(response, result.refreshToken);
   response.json({ accessToken: result.accessToken, user: result.user });
+}
+
+export async function refresh(request: Request, response: Response) {
+  const currentToken = readRefreshCookie(request);
+  const result = currentToken ? await refreshSession(currentToken) : null;
+
+  if (!result) {
+    response.status(401).json({ error: { message: "Prijava je potrebna" } });
+    return;
+  }
+
+  setRefreshCookie(response, result.refreshToken);
+  response.json({ accessToken: result.accessToken });
+}
+
+export async function logout(request: Request, response: Response) {
+  const refreshToken = readRefreshCookie(request);
+  if (refreshToken) {
+    await revokeRefreshToken(refreshToken);
+  }
+
+  response.clearCookie(REFRESH_COOKIE_NAME, REFRESH_COOKIE_OPTIONS);
+  response.status(204).end();
 }
 
 export async function getCurrentUser(request: Request, response: Response) {

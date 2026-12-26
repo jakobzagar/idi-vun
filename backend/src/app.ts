@@ -1,3 +1,4 @@
+import cookieParser from "cookie-parser";
 import express from "express";
 import { authRoutes } from "./routes/auth_routes.js";
 import { healthRoutes } from "./routes/health_routes.js";
@@ -8,6 +9,7 @@ export const app = express();
 
 app.use(corsMiddleware);
 app.use(express.json());
+app.use(cookieParser());
 app.use("/api",healthRoutes);
 app.use("/api", authRoutes);
 app.use("/api", docsRoutes);
