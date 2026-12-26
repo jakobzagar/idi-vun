@@ -45,3 +45,8 @@ function createPeriodFilter(past: boolean, now: Date): Prisma.EventWhereInput {
     const boundary = past ? { lt: now } : { gte: now };
     return { OR: [{ endAt: boundary }, { endAt: null, startAt: boundary }] };
 }
+
+// Vrne null, če dogodek ne obstaja.
+export async function getEventCreator(id: string) {
+    return prisma.event.findUnique({ where: { id }, select: { createdById: true } });
+}
