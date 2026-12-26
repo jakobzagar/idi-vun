@@ -805,6 +805,7 @@ components:
                     type: string
                     nullable: true
                     maxLength: 5000
+                    description: Prazen opis se shrani kot null.
                 startAt:
                     type: string
                     format: date-time
@@ -858,6 +859,7 @@ components:
                     type: string
                     nullable: true
                     maxLength: 5000
+                    description: Prazen opis se shrani kot null.
                 startAt:
                     type: string
                     format: date-time

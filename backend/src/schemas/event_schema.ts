@@ -55,7 +55,12 @@ const locationSchema = z
 // Pravila za polja dogodka, skupna ustvarjanju in urejanju.
 const eventFieldsSchema = z.object({
     title: textSchema.min(1).max(MAX_TITLE_LENGTH),
-    description: textSchema.max(MAX_DESCRIPTION_LENGTH).nullable().optional(),
+    // prazen opis shranimo enako kot manjkajočega
+    description: textSchema
+        .max(MAX_DESCRIPTION_LENGTH)
+        .transform((value) => value || null)
+        .nullable()
+        .optional(),
     startAt: dateTimeSchema,
     endAt: dateTimeSchema.nullable().optional(),
     categoryIds: z
