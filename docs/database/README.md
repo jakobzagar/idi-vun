@@ -21,6 +21,15 @@ NOT_GOING NOT_GOING
     }
 
 
+  "RefreshToken" {
+    String id "🗝️"
+    String tokenHash
+    DateTime expiresAt
+    String previousTokenHash "❓"
+    DateTime rotatedAt "❓"
+    }
+
+
   "Event" {
     String id "🗝️"
     String title
@@ -92,6 +101,7 @@ NOT_GOING NOT_GOING
     DateTime updatedAt
     }
 
+    "RefreshToken" }o--|| "User" : "user"
     "Event" }o--|o "User" : "creator"
     "Event" }o--|o "Location" : "location"
     "EventCategory" }o--|| "Event" : "event"

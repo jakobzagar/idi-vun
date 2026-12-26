@@ -1,10 +1,18 @@
+import { randomUUID } from "node:crypto";
 import bcrypt from "bcrypt";
 import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
-import { createAccessToken, createRefreshToken } from "../lib/token.js";
+import {
+    createAccessToken,
+    createRefreshToken,
+    hashToken,
+    REFRESH_TOKEN_TTL_SECONDS,
+    verifyRefreshToken,
+} from "../lib/token.js";
 import type { LoginInput, RegisterInput } from "../schemas/auth_schema.js";
 
 const BCRYPT_COST = 12;
+const ROTATION_GRACE_MS = 10 * 1000;
 // nadomestni hash, da prijava z neobstoječim emailom traja enako dolgo
 const DUMMY_PASSWORD_HASH = await bcrypt.hash("dummy-password", BCRYPT_COST);
 
@@ -46,9 +54,22 @@ export async function loginUser({ email, password }: LoginInput) {
         return null;
     }
 
+    const sessionId = randomUUID();
+    const issuedAt = new Date();
+    const refreshToken = createRefreshToken({ userId: user.id, sessionId, issuedAt });
+    await prisma.$transaction([
+        // sproti počistimo potekle prijave uporabnika
+        prisma.refreshToken.deleteMany({
+            where: { userId: user.id, expiresAt: { lte: issuedAt } },
+        }),
+        prisma.refreshToken.create({
+            data: { id: sessionId, userId: user.id, ...toStoredToken(refreshToken, issuedAt) },
+        }),
+    ]);
+
     return {
         accessToken: createAccessToken(user.id),
-        refreshToken: createRefreshToken(user.id),
+        refreshToken,
         user: {
             id: user.id,
             email: user.email,
@@ -58,6 +79,69 @@ export async function loginUser({ email, password }: LoginInput) {
     };
 }
 
+function toStoredToken(refreshToken: string, issuedAt: Date) {
+    return {
+        tokenHash: hashToken(refreshToken),
+        expiresAt: new Date(issuedAt.getTime() + REFRESH_TOKEN_TTL_SECONDS * 1000),
+    };
+}
+
+// Vrne null, če je refresh token neveljaven, potekel ali preklican.
+export async function refreshSession(currentToken: string) {
+    const tokenData = verifyRefreshToken(currentToken);
+    if (!tokenData) {
+        return null;
+    }
+
+    const { userId, sessionId } = tokenData;
+    const currentHash = hashToken(currentToken);
+    const now = new Date();
+    const createSuccessor = (issuedAt: Date) =>
+        createRefreshToken({ userId, sessionId, issuedAt, tokenId: currentHash });
+
+    // pogojna posodobitev: ob sočasnih zahtevkih isti token zamenja samo eden
+    const refreshToken = createSuccessor(now);
+    const { count } = await prisma.refreshToken.updateMany({
+        where: { id: sessionId, tokenHash: currentHash },
+        data: {
+            ...toStoredToken(refreshToken, now),
+            previousTokenHash: currentHash,
+            rotatedAt: now,
+        },
+    });
+    if (count > 0) {
+        return { accessToken: createAccessToken(userId), refreshToken };
+    }
+
+    const session = await prisma.refreshToken.findUnique({ where: { id: sessionId } });
+    if (
+        session?.rotatedAt &&
+        session.previousTokenHash === currentHash &&
+        now.getTime() - session.rotatedAt.getTime() <= ROTATION_GRACE_MS
+    ) {
+        // sočasen ali ponovljen zahtevek dobi isti token kot prvi
+        return {
+            accessToken: createAccessToken(userId),
+            refreshToken: createSuccessor(session.rotatedAt),
+        };
+    }
+
+    // ponovna uporaba starega tokena lahko pomeni krajo, zato prekličemo celotno sejo
+    await deleteSession(sessionId);
+    return null;
+}
+
+export async function revokeRefreshToken(refreshToken: string) {
+    const tokenData = verifyRefreshToken(refreshToken);
+    if (tokenData) {
+        await deleteSession(tokenData.sessionId);
+    }
+}
+
+async function deleteSession(sessionId: string) {
+    // deleteMany ne vrže napake, če je seja že preklicana
+    await prisma.refreshToken.deleteMany({ where: { id: sessionId } });
+}
 
 // Vrne null, če račun ne obstaja več.
 export async function getUserById(id: string) {
