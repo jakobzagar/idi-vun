@@ -5,6 +5,12 @@
 ```mermaid
 erDiagram
 
+        Role {
+            USER USER
+ORGANIZER ORGANIZER
+ADMIN ADMIN
+        }
+
         AttendanceStatus {
             GOING GOING
 MAYBE MAYBE
@@ -16,6 +22,7 @@ NOT_GOING NOT_GOING
     String email
     String passwordHash
     String username
+    Role role
     DateTime createdAt
     DateTime updatedAt
     }
@@ -101,6 +108,7 @@ NOT_GOING NOT_GOING
     DateTime updatedAt
     }
 
+    "User" |o--|| "Role" : "enum:role"
     "RefreshToken" }o--|| "User" : "user"
     "Event" }o--|o "User" : "creator"
     "Event" }o--|o "Location" : "location"
