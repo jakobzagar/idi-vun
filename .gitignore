@@ -32,3 +32,6 @@ Desktop.ini
 
 # Generirana Prisma Client koda.
 backend/src/generated/prisma/
+
+# Naložene fotografije dogodkov.
+backend/uploads/
