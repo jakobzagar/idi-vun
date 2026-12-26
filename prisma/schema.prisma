@@ -35,12 +35,16 @@ model User {
     refreshTokens RefreshToken[]
 }
 
-// ena vrstica na prijavo; ob osvežitvi se hash zamenja, ob odjavi se vrstica izbriše
+// ena vrstica na prijavo; id je zapisan v tokenu, ob osvežitvi se zamenja samo hash
 model RefreshToken {
     id        String   @id @default(uuid()) @db.Uuid
     tokenHash String   @unique
     userId    String   @db.Uuid
     expiresAt DateTime @db.Timestamptz(3)
+
+    // prejšnji token velja še nekaj sekund po zamenjavi, zaradi sočasnih zahtevkov
+    previousTokenHash String?
+    rotatedAt         DateTime? @db.Timestamptz(3)
 
     user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
