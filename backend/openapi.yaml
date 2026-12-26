@@ -808,11 +808,12 @@ components:
                 startAt:
                     type: string
                     format: date-time
+                    description: Leto mora biti med 2000 in 2100 (UTC).
                 endAt:
                     type: string
                     format: date-time
                     nullable: true
-                    description: Ne sme biti pred začetkom.
+                    description: Ne sme biti pred začetkom. Leto mora biti med 2000 in 2100 (UTC).
                 categoryIds:
                     type: array
                     maxItems: 20
@@ -860,11 +861,12 @@ components:
                 startAt:
                     type: string
                     format: date-time
+                    description: Leto mora biti med 2000 in 2100 (UTC).
                 endAt:
                     type: string
                     format: date-time
                     nullable: true
-                    description: Ne sme biti pred začetkom.
+                    description: Ne sme biti pred začetkom. Leto mora biti med 2000 in 2100 (UTC).
                 categoryIds:
                     type: array
                     maxItems: 20

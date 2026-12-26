@@ -21,8 +21,17 @@ const MAX_TITLE_LENGTH = 200;
 const MAX_DESCRIPTION_LENGTH = 5000;
 const MAX_LOCATION_TEXT_LENGTH = 200;
 const MAX_CATEGORIES = 20;
+const MIN_YEAR = 2000;
+const MAX_YEAR = 2100;
 
-const dateTimeSchema = z.iso.datetime({ offset: true }).transform((value) => new Date(value));
+// brez omejitve bi skrajni datumi povzročili napako v bazi ali se vrnili kot null
+const dateTimeSchema = z.iso
+    .datetime({ offset: true })
+    .transform((value) => new Date(value))
+    .refine((date) => {
+        const year = date.getUTCFullYear();
+        return year >= MIN_YEAR && year <= MAX_YEAR;
+    }, `Leto mora biti med ${MIN_YEAR} in ${MAX_YEAR}`);
 const locationTextSchema = z.string().trim().min(1).max(MAX_LOCATION_TEXT_LENGTH);
 
 const locationSchema = z
