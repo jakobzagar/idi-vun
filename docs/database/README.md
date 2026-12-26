@@ -25,6 +25,8 @@ NOT_GOING NOT_GOING
     String id "🗝️"
     String tokenHash
     DateTime expiresAt
+    String previousTokenHash "❓"
+    DateTime rotatedAt "❓"
     }
 
 

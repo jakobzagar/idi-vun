@@ -78,6 +78,8 @@ paths:
                             example:
                                 error:
                                     message: Email ali uporabniško ime že obstaja
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
     /api/auth/login:
         post:
             tags: [Auth]
@@ -120,11 +122,13 @@ paths:
                             example:
                                 error:
                                     message: Napačen email ali geslo
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
     /api/auth/refresh:
         post:
             tags: [Auth]
             summary: Osvežitev access tokena
-            description: Iz piškotka prebere refresh token, vrne nov access token in nastavi nov refresh token. Stari refresh token neha veljati.
+            description: Iz piškotka prebere refresh token, vrne nov access token in nastavi nov refresh token. Stari refresh token velja še 10 sekund, da sočasni zahtevki dobijo isti nov token; poznejša uporaba prekliče sejo.
             security:
                 - refreshCookie: []
             responses:
@@ -188,6 +192,16 @@ paths:
                                 error:
                                     message: Prijava je potrebna
 components:
+    responses:
+        TooManyRequests:
+            description: Preveč poskusov z istega naslova IP (20 na 15 minut; pri prijavi štejejo samo neuspešni)
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        error:
+                            message: Preveč poskusov. Poskusi znova pozneje
     securitySchemes:
         bearerAuth:
             type: http
