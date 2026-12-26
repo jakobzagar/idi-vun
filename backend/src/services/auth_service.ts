@@ -17,10 +17,11 @@ const ROTATION_GRACE_MS = 10 * 1000;
 const DUMMY_PASSWORD_HASH = await bcrypt.hash("dummy-password", BCRYPT_COST);
 
 // hash gesla ne sme zapustiti servisa
-const PUBLIC_USER_SELECT = {
+export const PUBLIC_USER_SELECT = {
     id: true,
     email: true,
     username: true,
+    role: true,
     createdAt: true,
 } satisfies Prisma.UserSelect;
 
@@ -74,6 +75,7 @@ export async function loginUser({ email, password }: LoginInput) {
             id: user.id,
             email: user.email,
             username: user.username,
+            role: user.role,
             createdAt: user.createdAt,
         },
     };
