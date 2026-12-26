@@ -32,7 +32,12 @@ const dateTimeSchema = z.iso
         const year = date.getUTCFullYear();
         return year >= MIN_YEAR && year <= MAX_YEAR;
     }, `Leto mora biti med ${MIN_YEAR} in ${MAX_YEAR}`);
-const locationTextSchema = z.string().trim().min(1).max(MAX_LOCATION_TEXT_LENGTH);
+// PostgreSQL v besedilu ne sprejme ničelnega znaka
+const textSchema = z
+    .string()
+    .trim()
+    .refine((value) => !value.includes("\0"), "Besedilo vsebuje nedovoljen znak");
+const locationTextSchema = textSchema.min(1).max(MAX_LOCATION_TEXT_LENGTH);
 
 const locationSchema = z
     .object({
@@ -49,8 +54,8 @@ const locationSchema = z
 
 // Pravila za polja dogodka, skupna ustvarjanju in urejanju.
 const eventFieldsSchema = z.object({
-    title: z.string().trim().min(1).max(MAX_TITLE_LENGTH),
-    description: z.string().trim().max(MAX_DESCRIPTION_LENGTH).nullable().optional(),
+    title: textSchema.min(1).max(MAX_TITLE_LENGTH),
+    description: textSchema.max(MAX_DESCRIPTION_LENGTH).nullable().optional(),
     startAt: dateTimeSchema,
     endAt: dateTimeSchema.nullable().optional(),
     categoryIds: z
