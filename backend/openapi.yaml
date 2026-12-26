@@ -191,6 +191,43 @@ paths:
                             example:
                                 error:
                                     message: Prijava je potrebna
+    /api/auth/password:
+        patch:
+            tags: [Auth]
+            summary: Sprememba gesla
+            description: Spremeni geslo prijavljenega uporabnika in prekliče vse njegove refresh tokene, tudi na trenutni napravi. Že izdani access tokeni veljajo do izteka (največ 15 minut).
+            security:
+                - bearerAuth: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/ChangePasswordRequest"
+                        example:
+                            currentPassword: primer-gesla
+                            newPassword: novo-primer-gesla
+            responses:
+                "204":
+                    description: Geslo je spremenjeno
+                "400":
+                    description: Trenutno geslo je napačno, novo ne ustreza pravilom ali pa je JSON neveljaven
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Trenutno geslo je napačno
+                "401":
+                    description: Token manjka, je neveljaven ali potekel
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
 components:
     responses:
         TooManyRequests:
@@ -248,6 +285,18 @@ components:
                 password:
                     type: string
                     format: password
+        ChangePasswordRequest:
+            type: object
+            required: [currentPassword, newPassword]
+            properties:
+                currentPassword:
+                    type: string
+                    format: password
+                newPassword:
+                    type: string
+                    format: password
+                    minLength: 8
+                    description: Največ 72 bajtov.
         LoginResponse:
             type: object
             required: [accessToken, user]
