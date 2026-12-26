@@ -16,3 +16,51 @@ export const listEventsSchema = z.object({
 });
 
 export type ListEventsQuery = z.output<typeof listEventsSchema>;
+
+const MAX_TITLE_LENGTH = 200;
+const MAX_DESCRIPTION_LENGTH = 5000;
+const MAX_LOCATION_TEXT_LENGTH = 200;
+const MAX_CATEGORIES = 20;
+
+const dateTimeSchema = z.iso.datetime({ offset: true }).transform((value) => new Date(value));
+const locationTextSchema = z.string().trim().min(1).max(MAX_LOCATION_TEXT_LENGTH);
+
+const locationSchema = z
+    .object({
+        name: locationTextSchema,
+        address: locationTextSchema.nullable().optional(),
+        city: locationTextSchema,
+        latitude: z.number().min(-90).max(90).nullable().optional(),
+        longitude: z.number().min(-180).max(180).nullable().optional(),
+    })
+    .refine(
+        ({ latitude, longitude }) => (latitude == null) === (longitude == null),
+        "Podani morata biti obe koordinati ali nobena",
+    );
+
+// Pravila za polja dogodka, skupna ustvarjanju in urejanju.
+const eventFieldsSchema = z.object({
+    title: z.string().trim().min(1).max(MAX_TITLE_LENGTH),
+    description: z.string().trim().max(MAX_DESCRIPTION_LENGTH).nullable().optional(),
+    startAt: dateTimeSchema,
+    endAt: dateTimeSchema.nullable().optional(),
+    categoryIds: z
+        .array(z.uuid().toLowerCase())
+        .max(MAX_CATEGORIES)
+        .transform((ids) => [...new Set(ids)])
+        .optional(),
+    location: locationSchema.nullable().optional(),
+});
+
+// Konec glede na začetek preveri service, ker je lahko eden od njiju že v bazi.
+export const updateEventSchema = eventFieldsSchema
+    .partial()
+    .refine((fields) => Object.keys(fields).length > 0, "Pošlji vsaj eno polje za spremembo");
+
+export type UpdateEventInput = z.output<typeof updateEventSchema>;
+
+export const eventIdParamsSchema = z.object({
+    id: z.uuid(),
+});
+
+export type EventIdParams = z.output<typeof eventIdParamsSchema>;
