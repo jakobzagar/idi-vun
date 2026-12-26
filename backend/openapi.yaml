@@ -7,6 +7,8 @@ tags:
       description: Stanje strežnika
     - name: Auth
       description: Uporabniški računi
+    - name: Users
+      description: Upravljanje uporabnikov
 paths:
     /api/health:
         get:
@@ -228,6 +230,72 @@ paths:
                             example:
                                 error:
                                     message: Prijava je potrebna
+    /api/users/{id}/role:
+        patch:
+            tags: [Users]
+            summary: Sprememba vloge uporabnika
+            description: Vlogo drugega uporabnika lahko spremeni samo admin. Svoje vloge ne more spremeniti. Nova vloga velja takoj, ponovna prijava ni potrebna.
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id uporabnika, ki mu spreminjamo vlogo
+                  schema:
+                      type: string
+                      format: uuid
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/UpdateRoleRequest"
+                        example:
+                            role: ORGANIZER
+            responses:
+                "200":
+                    description: Vloga je spremenjena
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/User"
+                "400":
+                    description: Neveljaven id, neznana vloga ali neveljaven JSON
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "403":
+                    description: Prijavljen uporabnik ni admin ali pa spreminja svojo vlogo
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Za to dejanje nimaš pravic
+                "404":
+                    description: Uporabnik ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Uporabnik ne obstaja
 components:
     responses:
         TooManyRequests:
@@ -297,6 +365,15 @@ components:
                     format: password
                     minLength: 8
                     description: Največ 72 bajtov.
+        Role:
+            type: string
+            enum: [USER, ORGANIZER, ADMIN]
+        UpdateRoleRequest:
+            type: object
+            required: [role]
+            properties:
+                role:
+                    $ref: "#/components/schemas/Role"
         LoginResponse:
             type: object
             required: [accessToken, user]
@@ -313,7 +390,7 @@ components:
                     type: string
         User:
             type: object
-            required: [id, email, username, createdAt]
+            required: [id, email, username, role, createdAt]
             properties:
                 id:
                     type: string
@@ -323,6 +400,8 @@ components:
                     format: email
                 username:
                     type: string
+                role:
+                    $ref: "#/components/schemas/Role"
                 createdAt:
                     type: string
                     format: date-time
