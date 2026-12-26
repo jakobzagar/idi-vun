@@ -1,4 +1,5 @@
 import type { Prisma } from "../generated/prisma/client.js";
+import { deletePhotoFiles } from "../lib/photo_storage.js";
 import { prisma } from "../lib/prisma.js";
 import type { ListEventsQuery, UpdateEventInput } from "../schemas/event_schema.js";
 
@@ -130,6 +131,32 @@ export async function updateEvent(id: string, input: UpdateEventInput) {
 
         return { event: flattenCategories(event) };
     });
+}
+
+// Izbriše dogodek in datoteke njegovih fotografij. Vrne false, če dogodek ne obstaja.
+export async function deleteEvent(id: string): Promise<boolean> {
+    const event = await prisma.$transaction(async (transaction) => {
+        const existing = await transaction.event.findUnique({
+            where: { id },
+            select: { locationId: true, photos: { select: { imageUrl: true } } },
+        });
+        // deleteMany ne vrže napake, če je dogodek medtem izbrisal nekdo drug
+        const { count } = await transaction.event.deleteMany({ where: { id } });
+        if (!existing || count === 0) {
+            return null;
+        }
+
+        await deleteUnusedLocation(transaction, existing.locationId);
+        return existing;
+    });
+
+    if (!event) {
+        return false;
+    }
+
+    // šele po potrjeni transakciji, sicer bi ob napaki ostali zapisi brez datotek
+    await deletePhotoFiles(event.photos.map(({ imageUrl }) => imageUrl));
+    return true;
 }
 
 async function deleteUnusedLocation(
