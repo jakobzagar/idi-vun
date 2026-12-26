@@ -339,7 +339,103 @@ paths:
                         application/json:
                             schema:
                                 $ref: "#/components/schemas/Error"
+        post:
+            tags: [Events]
+            summary: Ustvarjanje dogodka
+            description: Dogodek lahko ustvari organizator ali admin, ki postane njegov avtor.
+            security:
+                - bearerAuth: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/CreateEventRequest"
+                        example:
+                            title: Koncert na Lentu
+                            description: Poletni koncert ob Dravi
+                            startAt: "2027-06-25T20:00:00+02:00"
+                            endAt: "2027-06-25T23:00:00+02:00"
+                            categoryIds: []
+                            location:
+                                name: Glavni oder
+                                address: Dravska ulica 10
+                                city: Maribor
+                                latitude: 46.5567
+                                longitude: 15.6459
+            responses:
+                "201":
+                    description: Dogodek je ustvarjen
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Event"
+                "400":
+                    description: Neveljavni podatki, konec pred začetkom, neznana kategorija ali neveljaven JSON
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "403":
+                    description: Prijavljen uporabnik ni organizator ali admin
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Za to dejanje nimaš pravic
     /api/events/{id}:
+        get:
+            tags: [Events]
+            summary: Podrobnosti dogodka
+            description: Vrne vse podatke dogodka z lokacijo, kategorijami in avtorjem. Prijava ni potrebna.
+            security: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id dogodka
+                  schema:
+                      type: string
+                      format: uuid
+            responses:
+                "200":
+                    description: Podatki dogodka
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Event"
+                "400":
+                    description: Neveljaven id
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "404":
+                    description: Dogodek ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Dogodek ne obstaja
         patch:
             tags: [Events]
             summary: Urejanje dogodka
@@ -697,6 +793,58 @@ components:
                             format: uuid
                         username:
                             type: string
+        CreateEventRequest:
+            type: object
+            required: [title, startAt]
+            properties:
+                title:
+                    type: string
+                    minLength: 1
+                    maxLength: 200
+                description:
+                    type: string
+                    nullable: true
+                    maxLength: 5000
+                startAt:
+                    type: string
+                    format: date-time
+                endAt:
+                    type: string
+                    format: date-time
+                    nullable: true
+                    description: Ne sme biti pred začetkom.
+                categoryIds:
+                    type: array
+                    maxItems: 20
+                    items:
+                        type: string
+                        format: uuid
+                location:
+                    type: object
+                    nullable: true
+                    description: Podani morata biti obe koordinati ali nobena.
+                    required: [name, city]
+                    properties:
+                        name:
+                            type: string
+                            maxLength: 200
+                        address:
+                            type: string
+                            nullable: true
+                            maxLength: 200
+                        city:
+                            type: string
+                            maxLength: 200
+                        latitude:
+                            type: number
+                            nullable: true
+                            minimum: -90
+                            maximum: 90
+                        longitude:
+                            type: number
+                            nullable: true
+                            minimum: -180
+                            maximum: 180
         UpdateEventRequest:
             type: object
             minProperties: 1
