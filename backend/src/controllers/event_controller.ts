@@ -1,12 +1,23 @@
 import type { Request, Response } from "express";
 import type { EventIdParams, ListEventsQuery, UpdateEventInput } from "../schemas/event_schema.js";
-import { deleteEvent, listEvents, updateEvent } from "../services/event_service.js";
+import { deleteEvent, getEventDetails, listEvents, updateEvent } from "../services/event_service.js";
 
 export async function getEvents(
     request: Request<Request["params"], unknown, unknown, ListEventsQuery>,
     response: Response,
 ) {
     response.json(await listEvents(request.query));
+}
+
+export async function getEvent(request: Request<EventIdParams>, response: Response) {
+    const event = await getEventDetails(request.params.id);
+
+    if (!event) {
+        sendEventNotFound(response);
+        return;
+    }
+
+    response.json(event);
 }
 
 export async function patchEvent(

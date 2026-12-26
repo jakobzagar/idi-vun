@@ -76,6 +76,12 @@ function flattenCategories<Category, Event extends { categories: { category: Cat
 }
 
 // Vrne null, če dogodek ne obstaja.
+export async function getEventDetails(id: string) {
+    const event = await prisma.event.findUnique({ where: { id }, select: EVENT_DETAILS_SELECT });
+    return event && flattenCategories(event);
+}
+
+// Vrne null, če dogodek ne obstaja.
 export async function getEventCreator(id: string) {
     return prisma.event.findUnique({ where: { id }, select: { createdById: true } });
 }

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getEvents, patchEvent, removeEvent } from "../controllers/event_controller.js";
+import { getEvent, getEvents, patchEvent, removeEvent } from "../controllers/event_controller.js";
 import { authenticate } from "../middleware/authenticate.js";
 import { requireEventEditor } from "../middleware/require_event_editor.js";
 import { validate } from "../middleware/validate.js";
@@ -12,6 +12,7 @@ import {
 export const eventRoutes = Router();
 
 eventRoutes.get("/events", validate({ query: listEventsSchema }), getEvents);
+eventRoutes.get("/events/:id", validate({ params: eventIdParamsSchema }), getEvent);
 eventRoutes.patch(
     "/events/:id",
     authenticate,
