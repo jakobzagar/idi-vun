@@ -1,8 +1,9 @@
 import type { CookieOptions, Request, Response } from "express";
 import { readEnv } from "../lib/env.js";
 import { REFRESH_TOKEN_TTL_SECONDS } from "../lib/token.js";
-import type { LoginInput, RegisterInput } from "../schemas/auth_schema.js";
+import type { ChangePasswordInput, LoginInput, RegisterInput } from "../schemas/auth_schema.js";
 import {
+  changeUserPassword,
   getUserById,
   loginUser,
   refreshSession,
@@ -100,4 +101,23 @@ export async function getCurrentUser(request: Request, response: Response) {
   }
 
   response.json(user);
+}
+
+export async function changePassword(
+  request: Request<Request["params"], unknown, ChangePasswordInput>,
+  response: Response,
+) {
+  if (!request.userId) {
+    response.status(401).json({ error: { message: "Prijava je potrebna" } });
+    return;
+  }
+
+  const isChanged = await changeUserPassword(request.userId, request.body);
+
+  if (!isChanged) {
+    response.status(400).json({ error: { message: "Trenutno geslo je napačno" } });
+    return;
+  }
+
+  response.status(204).end();
 }

@@ -9,7 +9,7 @@ import {
     REFRESH_TOKEN_TTL_SECONDS,
     verifyRefreshToken,
 } from "../lib/token.js";
-import type { LoginInput, RegisterInput } from "../schemas/auth_schema.js";
+import type { ChangePasswordInput, LoginInput, RegisterInput } from "../schemas/auth_schema.js";
 
 const BCRYPT_COST = 12;
 const ROTATION_GRACE_MS = 10 * 1000;
@@ -146,4 +146,27 @@ async function deleteSession(sessionId: string) {
 // Vrne null, če račun ne obstaja več.
 export async function getUserById(id: string) {
     return prisma.user.findUnique({ where: { id }, select: PUBLIC_USER_SELECT });
+}
+
+// Vrne false, če račun ne obstaja več ali je trenutno geslo napačno.
+export async function changeUserPassword(
+    userId: string,
+    { currentPassword, newPassword }: ChangePasswordInput,
+) {
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { passwordHash: true },
+    });
+    if (!user || !(await bcrypt.compare(currentPassword, user.passwordHash))) {
+        return false;
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, BCRYPT_COST);
+    // skupna transakcija: po menjavi gesla ne sme ostati veljavna nobena stara prijava
+    await prisma.$transaction([
+        prisma.user.update({ where: { id: userId }, data: { passwordHash } }),
+        prisma.refreshToken.deleteMany({ where: { userId } }),
+    ]);
+
+    return true;
 }
