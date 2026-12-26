@@ -52,6 +52,10 @@ const eventFieldsSchema = z.object({
     location: locationSchema.nullable().optional(),
 });
 
+export const createEventSchema = eventFieldsSchema;
+
+export type CreateEventInput = z.output<typeof createEventSchema>;
+
 // Konec glede na začetek preveri service, ker je lahko eden od njiju že v bazi.
 export const updateEventSchema = eventFieldsSchema
     .partial()
