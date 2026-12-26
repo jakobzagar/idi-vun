@@ -9,6 +9,8 @@ tags:
       description: Uporabniški računi
     - name: Users
       description: Upravljanje uporabnikov
+    - name: Events
+      description: Dogodki
 paths:
     /api/health:
         get:
@@ -296,6 +298,47 @@ paths:
                             example:
                                 error:
                                     message: Uporabnik ne obstaja
+    /api/events:
+        get:
+            tags: [Events]
+            summary: Seznam dogodkov po straneh
+            description: Privzeto vrne prihajajoče dogodke, tudi tiste, ki še trajajo. Razvrščeni so po začetku, najprej najbližji; pri preteklih je prvi zadnji dogodek. Prijava ni potrebna.
+            security: []
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 1000000
+                      default: 1
+                - name: limit
+                  in: query
+                  description: Število dogodkov na stran
+                  schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 50
+                      default: 10
+                - name: past
+                  in: query
+                  description: Z vrednostjo true vrne samo pretekle dogodke
+                  schema:
+                      type: boolean
+                      default: false
+            responses:
+                "200":
+                    description: Seznam dogodkov; prazen, če na strani ni dogodkov
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/EventList"
+                "400":
+                    description: Neveljavni parametri
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
 components:
     responses:
         TooManyRequests:
@@ -405,6 +448,65 @@ components:
                 createdAt:
                     type: string
                     format: date-time
+        EventList:
+            type: object
+            required: [events, page, limit, total]
+            properties:
+                events:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/EventSummary"
+                page:
+                    type: integer
+                limit:
+                    type: integer
+                total:
+                    type: integer
+                    description: Skupno število dogodkov na vseh straneh
+        EventSummary:
+            type: object
+            required: [id, title, startAt, endAt, location, categories]
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                title:
+                    type: string
+                startAt:
+                    type: string
+                    format: date-time
+                endAt:
+                    type: string
+                    format: date-time
+                    nullable: true
+                location:
+                    type: object
+                    nullable: true
+                    required: [id, name, address, city]
+                    properties:
+                        id:
+                            type: string
+                            format: uuid
+                        name:
+                            type: string
+                        address:
+                            type: string
+                            nullable: true
+                        city:
+                            type: string
+                categories:
+                    type: array
+                    items:
+                        type: object
+                        required: [id, name, slug]
+                        properties:
+                            id:
+                                type: string
+                                format: uuid
+                            name:
+                                type: string
+                            slug:
+                                type: string
         Error:
             type: object
             required: [error]
