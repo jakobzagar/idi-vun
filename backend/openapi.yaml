@@ -5,6 +5,10 @@ info:
 tags:
     - name: Health
       description: Stanje strežnika
+    - name: Auth
+      description: Uporabniški računi
+    - name: Users
+      description: Upravljanje uporabnikov
     - name: Events
       description: Dogodki
 paths:
@@ -33,6 +37,267 @@ paths:
                             example:
                                 status: error
                                 database: disconnected
+    /api/auth/register:
+        post:
+            tags: [Auth]
+            summary: Registracija novega uporabnika
+            description: Ustvari račun. Uporabnika ne prijavi.
+            security: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/RegisterRequest"
+                        example:
+                            email: ana@example.com
+                            username: ana_novak
+                            password: primer-gesla
+            responses:
+                "201":
+                    description: Račun je ustvarjen
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/User"
+                "400":
+                    description: Neveljavni podatki ali neveljaven JSON
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                                    fields:
+                                        - location: body
+                                          field: email
+                                          message: Neveljaven e-poštni naslov
+                "409":
+                    description: Email ali uporabniško ime že obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Email ali uporabniško ime že obstaja
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+    /api/auth/login:
+        post:
+            tags: [Auth]
+            summary: Prijava uporabnika
+            description: Vrne access token (15 minut) in nastavi refresh token (7 dni) v httpOnly piškotek.
+            security: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/LoginRequest"
+                        example:
+                            email: ana@example.com
+                            password: primer-gesla
+            responses:
+                "200":
+                    description: Prijava je uspela
+                    headers:
+                        Set-Cookie:
+                            description: Piškotek refreshToken (HttpOnly, SameSite=Strict, Path=/api/auth)
+                            schema:
+                                type: string
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/LoginResponse"
+                "400":
+                    description: Neveljavni podatki ali neveljaven JSON
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                "401":
+                    description: Napačen email ali geslo
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Napačen email ali geslo
+                "429":
+                    $ref: "#/components/responses/TooManyRequests"
+    /api/auth/refresh:
+        post:
+            tags: [Auth]
+            summary: Osvežitev access tokena
+            description: Iz piškotka prebere refresh token, vrne nov access token in nastavi nov refresh token. Stari refresh token velja še 10 sekund, da sočasni zahtevki dobijo isti nov token; poznejša uporaba prekliče sejo.
+            security:
+                - refreshCookie: []
+            responses:
+                "200":
+                    description: Tokena sta osvežena
+                    headers:
+                        Set-Cookie:
+                            description: Nov piškotek refreshToken (HttpOnly, SameSite=Strict, Path=/api/auth)
+                            schema:
+                                type: string
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/RefreshResponse"
+                "401":
+                    description: Refresh token manjka, je neveljaven, potekel ali preklican
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+    /api/auth/logout:
+        post:
+            tags: [Auth]
+            summary: Odjava uporabnika
+            description: Prekliče refresh token in izbriše piškotek. Uspe tudi brez veljavnega piškotka. Že izdani access token velja do izteka (največ 15 minut).
+            security:
+                - refreshCookie: []
+                - {}
+            responses:
+                "204":
+                    description: Uporabnik je odjavljen
+                    headers:
+                        Set-Cookie:
+                            description: Izbriše piškotek refreshToken
+                            schema:
+                                type: string
+    /api/auth/me:
+        get:
+            tags: [Auth]
+            summary: Podatki prijavljenega uporabnika
+            description: Zahteva access token v glavi Authorization.
+            security:
+                - bearerAuth: []
+            responses:
+                "200":
+                    description: Podatki uporabnika
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/User"
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+    /api/auth/password:
+        patch:
+            tags: [Auth]
+            summary: Sprememba gesla
+            description: Spremeni geslo prijavljenega uporabnika in prekliče vse njegove refresh tokene, tudi na trenutni napravi. Že izdani access tokeni veljajo do izteka (največ 15 minut).
+            security:
+                - bearerAuth: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/ChangePasswordRequest"
+                        example:
+                            currentPassword: primer-gesla
+                            newPassword: novo-primer-gesla
+            responses:
+                "204":
+                    description: Geslo je spremenjeno
+                "400":
+                    description: Trenutno geslo je napačno, novo ne ustreza pravilom ali pa je JSON neveljaven
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Trenutno geslo je napačno
+                "401":
+                    description: Token manjka, je neveljaven ali potekel
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+    /api/users/{id}/role:
+        patch:
+            tags: [Users]
+            summary: Sprememba vloge uporabnika
+            description: Vlogo drugega uporabnika lahko spremeni samo admin. Svoje vloge ne more spremeniti. Nova vloga velja takoj, ponovna prijava ni potrebna.
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id uporabnika, ki mu spreminjamo vlogo
+                  schema:
+                      type: string
+                      format: uuid
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/UpdateRoleRequest"
+                        example:
+                            role: ORGANIZER
+            responses:
+                "200":
+                    description: Vloga je spremenjena
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/User"
+                "400":
+                    description: Neveljaven id, neznana vloga ali neveljaven JSON
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "403":
+                    description: Prijavljen uporabnik ni admin ali pa spreminja svojo vlogo
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Za to dejanje nimaš pravic
+                "404":
+                    description: Uporabnik ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Uporabnik ne obstaja
     /api/events:
         get:
             tags: [Events]
@@ -75,11 +340,25 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/Error"
 components:
+    responses:
+        TooManyRequests:
+            description: Preveč poskusov z istega naslova IP (20 na 15 minut; pri prijavi štejejo samo neuspešni)
+            content:
+                application/json:
+                    schema:
+                        $ref: "#/components/schemas/Error"
+                    example:
+                        error:
+                            message: Preveč poskusov. Poskusi znova pozneje
     securitySchemes:
         bearerAuth:
             type: http
             scheme: bearer
             bearerFormat: JWT
+        refreshCookie:
+            type: apiKey
+            in: cookie
+            name: refreshToken
     schemas:
         Health:
             type: object
@@ -91,6 +370,84 @@ components:
                 database:
                     type: string
                     enum: [connected, disconnected]
+        RegisterRequest:
+            type: object
+            required: [email, username, password]
+            properties:
+                email:
+                    type: string
+                    format: email
+                    description: Shrani se z malimi črkami.
+                username:
+                    type: string
+                    pattern: "^[A-Za-z0-9_]{3,30}$"
+                password:
+                    type: string
+                    format: password
+                    minLength: 8
+                    description: Največ 72 bajtov.
+        LoginRequest:
+            type: object
+            required: [email, password]
+            properties:
+                email:
+                    type: string
+                    format: email
+                password:
+                    type: string
+                    format: password
+        ChangePasswordRequest:
+            type: object
+            required: [currentPassword, newPassword]
+            properties:
+                currentPassword:
+                    type: string
+                    format: password
+                newPassword:
+                    type: string
+                    format: password
+                    minLength: 8
+                    description: Največ 72 bajtov.
+        Role:
+            type: string
+            enum: [USER, ORGANIZER, ADMIN]
+        UpdateRoleRequest:
+            type: object
+            required: [role]
+            properties:
+                role:
+                    $ref: "#/components/schemas/Role"
+        LoginResponse:
+            type: object
+            required: [accessToken, user]
+            properties:
+                accessToken:
+                    type: string
+                user:
+                    $ref: "#/components/schemas/User"
+        RefreshResponse:
+            type: object
+            required: [accessToken]
+            properties:
+                accessToken:
+                    type: string
+        User:
+            type: object
+            required: [id, email, username, role, createdAt]
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                email:
+                    type: string
+                    format: email
+                username:
+                    type: string
+                role:
+                    $ref: "#/components/schemas/Role"
+                createdAt:
+                    type: string
+                    format: date-time
         EventList:
             type: object
             required: [events, page, limit, total]
