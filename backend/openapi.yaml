@@ -896,6 +896,58 @@ paths:
                                 error:
                                     message: Dogodek ne obstaja
     /api/events/{id}/reviews:
+        get:
+            tags: [Events]
+            summary: Ocene dogodka po straneh
+            description: Vrne ocene, najnovejše najprej, ter povprečje vseh ocen dogodka. Prijava ni potrebna.
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id dogodka
+                  schema:
+                      type: string
+                      format: uuid
+                - name: page
+                  in: query
+                  schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 1000000
+                      default: 1
+                - name: limit
+                  in: query
+                  description: Število ocen na stran
+                  schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 50
+                      default: 10
+            responses:
+                "200":
+                    description: Ocene dogodka; prazen seznam, če jih ni
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/ReviewList"
+                "400":
+                    description: Neveljaven id ali parametri
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "404":
+                    description: Dogodek ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Dogodek ne obstaja
         post:
             tags: [Events]
             summary: Ocena dogodka
@@ -965,6 +1017,123 @@ paths:
                                     value:
                                         error:
                                             message: Dogodek si že ocenil
+    /api/reviews/{id}:
+        patch:
+            tags: [Events]
+            summary: Urejanje ocene
+            description: Spremeni samo poslana polja. Dovoljeno je samo avtorju ocene.
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id ocene
+                  schema:
+                      type: string
+                      format: uuid
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/UpdateReviewRequest"
+            responses:
+                "200":
+                    description: Ocena je spremenjena
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Review"
+                "400":
+                    description: Neveljaven id, neveljavni podatki, brez polj za spremembo ali neveljaven JSON
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "403":
+                    description: Prijavljen uporabnik ni avtor ocene
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Za to dejanje nimaš pravic
+                "404":
+                    description: Ocena ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Ocena ne obstaja
+        delete:
+            tags: [Events]
+            summary: Brisanje ocene
+            description: Dovoljeno je avtorju ocene in adminu.
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id ocene
+                  schema:
+                      type: string
+                      format: uuid
+            responses:
+                "204":
+                    description: Ocena je izbrisana
+                "400":
+                    description: Neveljaven id
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "403":
+                    description: Prijavljen uporabnik ni avtor ocene in ni admin
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Za to dejanje nimaš pravic
+                "404":
+                    description: Ocena ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Ocena ne obstaja
     /api/events/{id}/photos:
         get:
             tags: [Photos]
@@ -1975,6 +2144,29 @@ components:
                     minLength: 1
                     maxLength: 1000
                     example: Odlična fotografija!
+        ReviewList:
+            type: object
+            required: [reviews, averageRating, page, limit, total]
+            properties:
+                reviews:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/Review"
+                averageRating:
+                    type: number
+                    nullable: true
+                    description: Povprečje vseh ocen dogodka; null, če ocen ni
+                    example: 4.5
+                page:
+                    type: integer
+                    example: 1
+                limit:
+                    type: integer
+                    example: 10
+                total:
+                    type: integer
+                    description: Število vseh ocen dogodka
+                    example: 2
         Review:
             type: object
             required: [id, score, review, createdAt, updatedAt, user]
@@ -2024,6 +2216,21 @@ components:
                     nullable: true
                     maxLength: 2000
                     description: Neobvezno; prazno besedilo se shrani kot null
+                    example: Odličen koncert!
+        UpdateReviewRequest:
+            type: object
+            minProperties: 1
+            properties:
+                score:
+                    type: integer
+                    minimum: 1
+                    maximum: 5
+                    example: 4
+                review:
+                    type: string
+                    nullable: true
+                    maxLength: 2000
+                    description: Prazno besedilo ali null odstrani besedilo ocene
                     example: Odličen koncert!
         Error:
             type: object
