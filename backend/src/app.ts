@@ -1,6 +1,7 @@
 import cookieParser from "cookie-parser";
 import express from "express";
 import { authRoutes } from "./routes/auth_routes.js";
+import { eventRoutes } from "./routes/event_routes.js";
 import { healthRoutes } from "./routes/health_routes.js";
 import { userRoutes } from "./routes/user_routes.js";
 import { errorHandler, notFoundHandler } from "./middleware/error_handler.js";
@@ -17,6 +18,7 @@ app.use(cookieParser());
 app.use("/api",healthRoutes);
 app.use("/api", authRoutes);
 app.use("/api", userRoutes);
+app.use("/api", eventRoutes);
 app.use("/api", docsRoutes);
 
 app.use(notFoundHandler);
