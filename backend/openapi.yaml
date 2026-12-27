@@ -78,6 +78,48 @@ paths:
                             example:
                                 error:
                                     message: Email ali uporabniško ime že obstaja
+    /api/auth/login:
+        post:
+            tags: [Auth]
+            summary: Prijava uporabnika
+            description: Vrne access token (15 minut) in nastavi refresh token (7 dni) v httpOnly piškotek.
+            security: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/LoginRequest"
+                        example:
+                            email: ana@example.com
+                            password: primer-gesla
+            responses:
+                "200":
+                    description: Prijava je uspela
+                    headers:
+                        Set-Cookie:
+                            description: Piškotek refreshToken (HttpOnly, SameSite=Strict, Path=/api/auth)
+                            schema:
+                                type: string
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/LoginResponse"
+                "400":
+                    description: Neveljavni podatki ali neveljaven JSON
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                "401":
+                    description: Napačen email ali geslo
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Napačen email ali geslo
 components:
     securitySchemes:
         bearerAuth:
@@ -111,6 +153,24 @@ components:
                     format: password
                     minLength: 8
                     description: Največ 72 bajtov.
+        LoginRequest:
+            type: object
+            required: [email, password]
+            properties:
+                email:
+                    type: string
+                    format: email
+                password:
+                    type: string
+                    format: password
+        LoginResponse:
+            type: object
+            required: [accessToken, user]
+            properties:
+                accessToken:
+                    type: string
+                user:
+                    $ref: "#/components/schemas/User"
         User:
             type: object
             required: [id, email, username, createdAt]

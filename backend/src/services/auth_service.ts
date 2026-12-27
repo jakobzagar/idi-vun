@@ -1,9 +1,12 @@
 import bcrypt from "bcrypt";
 import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
-import type { RegisterInput } from "../schemas/auth_schema.js";
+import { createAccessToken, createRefreshToken } from "../lib/token.js";
+import type { LoginInput, RegisterInput } from "../schemas/auth_schema.js";
 
 const BCRYPT_COST = 12;
+// nadomestni hash, da prijava z neobstoječim emailom traja enako dolgo
+const DUMMY_PASSWORD_HASH = await bcrypt.hash("dummy-password", BCRYPT_COST);
 
 // Vrne null, če email ali uporabniško ime že obstaja.
 export async function registerUser({ email, username, password }: RegisterInput) {
@@ -22,4 +25,28 @@ export async function registerUser({ email, username, password }: RegisterInput)
         }
         throw error;
     }
+}
+
+// Vrne null, če email ne obstaja ali je geslo napačno.
+export async function loginUser({ email, password }: LoginInput) {
+    const user = await prisma.user.findUnique({
+        where: { email },
+        select: { id: true, email: true, username: true, createdAt: true, passwordHash: true },
+    });
+
+    const isPasswordValid = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
+    if (!user || !isPasswordValid) {
+        return null;
+    }
+
+    return {
+        accessToken: createAccessToken(user.id),
+        refreshToken: createRefreshToken(user.id),
+        user: {
+            id: user.id,
+            email: user.email,
+            username: user.username,
+            createdAt: user.createdAt,
+        },
+    };
 }
