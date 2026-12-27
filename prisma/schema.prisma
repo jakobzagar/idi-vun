@@ -13,6 +13,12 @@ datasource db {
     provider = "postgresql"
 }
 
+enum Role {
+    USER
+    ORGANIZER
+    ADMIN
+}
+
 enum AttendanceStatus {
     GOING
     MAYBE
@@ -24,6 +30,7 @@ model User {
     email        String   @unique
     passwordHash String
     username     String   @unique
+    role         Role     @default(USER)
     createdAt    DateTime @default(now()) @db.Timestamptz(3)
     updatedAt    DateTime @updatedAt @db.Timestamptz(3)
 
