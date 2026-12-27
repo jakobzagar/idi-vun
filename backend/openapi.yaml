@@ -300,6 +300,60 @@ paths:
                             example:
                                 error:
                                     message: Uporabnik ne obstaja
+    /api/users/me/events:
+        get:
+            tags: [Users]
+            summary: Dogodki, ki se jih udeležuje prijavljeni uporabnik
+            description: Vrne dogodke, pri katerih ima uporabnik status GOING ali MAYBE. Privzeto vrne prihajajoče, tudi tiste, ki še trajajo. Najprej je najbližji; pri preteklih je prvi zadnji dogodek.
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 1000000
+                      default: 1
+                - name: limit
+                  in: query
+                  description: Število dogodkov na stran
+                  schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 50
+                      default: 10
+                - name: past
+                  in: query
+                  description: Z vrednostjo true vrne samo pretekle dogodke
+                  schema:
+                      type: boolean
+                      default: false
+            responses:
+                "200":
+                    description: Seznam dogodkov; prazen, če jih ni
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/AttendedEventList"
+                "400":
+                    description: Neveljavni parametri
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
     /api/events:
         get:
             tags: [Events]
@@ -658,6 +712,187 @@ paths:
                             example:
                                 error:
                                     message: Dogodek ne obstaja
+    /api/events/{id}/attendance:
+        put:
+            tags: [Events]
+            summary: Shranjevanje udeležbe
+            description: Shrani status udeležbe prijavljenega uporabnika. Obstoječi status se zamenja. Na dogodku, ki še traja, je sprememba mogoča.
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id dogodka
+                  schema:
+                      type: string
+                      format: uuid
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/Attendance"
+            responses:
+                "200":
+                    description: Udeležba je shranjena
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Attendance"
+                "400":
+                    description: Neveljaven id, neznan status ali neveljaven JSON
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "404":
+                    description: Dogodek ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Dogodek ne obstaja
+                "409":
+                    description: Dogodek je že pretekel
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Udeležbe na preteklem dogodku ni mogoče spreminjati
+        delete:
+            tags: [Events]
+            summary: Preklic udeležbe
+            description: Izbriše udeležbo prijavljenega uporabnika. Uspe tudi, če udeležbe ni bilo.
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id dogodka
+                  schema:
+                      type: string
+                      format: uuid
+            responses:
+                "204":
+                    description: Udeležba je preklicana
+                "400":
+                    description: Neveljaven id
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "404":
+                    description: Dogodek ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Dogodek ne obstaja
+                "409":
+                    description: Dogodek je že pretekel
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Udeležbe na preteklem dogodku ni mogoče spreminjati
+    /api/events/{id}/attendees:
+        get:
+            tags: [Events]
+            summary: Udeleženci dogodka po straneh
+            description: Vrne uporabnike z vsemi statusi, tudi NOT_GOING, v vrstnem redu prijave.
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id dogodka
+                  schema:
+                      type: string
+                      format: uuid
+                - name: page
+                  in: query
+                  schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 1000000
+                      default: 1
+                - name: limit
+                  in: query
+                  description: Število udeležencev na stran
+                  schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 50
+                      default: 10
+            responses:
+                "200":
+                    description: Udeleženci dogodka; prazen seznam, če jih ni
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/AttendeeList"
+                "400":
+                    description: Neveljaven id ali parametri
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "404":
+                    description: Dogodek ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Dogodek ne obstaja
     /api/categories:
         get:
             tags: [Categories]
@@ -857,6 +1092,70 @@ components:
                     type: array
                     items:
                         $ref: "#/components/schemas/Category"
+        AttendanceStatus:
+            type: string
+            enum: [GOING, MAYBE, NOT_GOING]
+        Attendance:
+            type: object
+            required: [status]
+            properties:
+                status:
+                    $ref: "#/components/schemas/AttendanceStatus"
+        AttendeeList:
+            type: object
+            required: [attendees, counts, page, limit, total]
+            properties:
+                attendees:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/Attendee"
+                counts:
+                    type: object
+                    description: Število udeležencev za vsak status na vseh straneh
+                    required: [GOING, MAYBE, NOT_GOING]
+                    properties:
+                        GOING:
+                            type: integer
+                        MAYBE:
+                            type: integer
+                        NOT_GOING:
+                            type: integer
+                page:
+                    type: integer
+                limit:
+                    type: integer
+                total:
+                    type: integer
+                    description: Skupno število uporabnikov z vsemi statusi
+        Attendee:
+            type: object
+            required: [id, username, status]
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                    description: Id uporabnika
+                username:
+                    type: string
+                status:
+                    $ref: "#/components/schemas/AttendanceStatus"
+        AttendedEventList:
+            type: object
+            required: [events, page, limit, total]
+            properties:
+                events:
+                    type: array
+                    items:
+                        allOf:
+                            - $ref: "#/components/schemas/EventSummary"
+                            - $ref: "#/components/schemas/Attendance"
+                page:
+                    type: integer
+                limit:
+                    type: integer
+                total:
+                    type: integer
+                    description: Skupno število dogodkov na vseh straneh
         MapEventList:
             type: object
             required: [events]
