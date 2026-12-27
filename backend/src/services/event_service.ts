@@ -6,9 +6,10 @@ import type {
     ListEventsQuery,
     UpdateEventInput,
 } from "../schemas/event_schema.js";
+import { CATEGORY_SELECT } from "./category_service.js";
 
 const CATEGORIES_SELECT = {
-    select: { category: { select: { id: true, name: true, slug: true } } },
+    select: { category: { select: CATEGORY_SELECT } },
     orderBy: { category: { name: "asc" } },
 } satisfies Prisma.Event$categoriesArgs;
 

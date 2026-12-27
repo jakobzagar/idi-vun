@@ -11,6 +11,8 @@ tags:
       description: Upravljanje uporabnikov
     - name: Events
       description: Dogodki
+    - name: Categories
+      description: Kategorije dogodkov
 paths:
     /api/health:
         get:
@@ -555,6 +557,27 @@ paths:
                             example:
                                 error:
                                     message: Dogodek ne obstaja
+    /api/categories:
+        get:
+            tags: [Categories]
+            summary: Seznam kategorij
+            description: Vrne vse kategorije, razvrščene po imenu. Če kategorij ni, vrne prazen seznam. Prijava ni potrebna.
+            security: []
+            responses:
+                "200":
+                    description: Seznam kategorij
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/CategoryList"
+                            example:
+                                categories:
+                                    - id: 0b6f3a52-7c1e-4d0a-9a55-3f2f6f1c8e11
+                                      name: Glasba
+                                      slug: glasba
+                                    - id: 5d9c2e84-1f3b-4a67-8c20-b7e4d1a90f22
+                                      name: Šport
+                                      slug: sport
 components:
     responses:
         TooManyRequests:
@@ -664,6 +687,25 @@ components:
                 createdAt:
                     type: string
                     format: date-time
+        CategoryList:
+            type: object
+            required: [categories]
+            properties:
+                categories:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/Category"
+        Category:
+            type: object
+            required: [id, name, slug]
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                name:
+                    type: string
+                slug:
+                    type: string
         EventList:
             type: object
             required: [events, page, limit, total]
@@ -713,16 +755,7 @@ components:
                 categories:
                     type: array
                     items:
-                        type: object
-                        required: [id, name, slug]
-                        properties:
-                            id:
-                                type: string
-                                format: uuid
-                            name:
-                                type: string
-                            slug:
-                                type: string
+                        $ref: "#/components/schemas/Category"
         Event:
             type: object
             required: [id, title, description, startAt, endAt, createdAt, updatedAt, location, categories, creator]
@@ -772,16 +805,7 @@ components:
                 categories:
                     type: array
                     items:
-                        type: object
-                        required: [id, name, slug]
-                        properties:
-                            id:
-                                type: string
-                                format: uuid
-                            name:
-                                type: string
-                            slug:
-                                type: string
+                        $ref: "#/components/schemas/Category"
                 creator:
                     type: object
                     nullable: true
