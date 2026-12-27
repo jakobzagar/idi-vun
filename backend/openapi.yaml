@@ -1004,6 +1004,167 @@ paths:
                             example:
                                 error:
                                     message: Fotografija ne obstaja
+    /api/photos/{id}/comments:
+        get:
+            tags: [Photos]
+            summary: Komentarji fotografije po straneh
+            description: Vrne komentarje, najnovejše najprej. Prijava ni potrebna.
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id fotografije
+                  schema:
+                      type: string
+                      format: uuid
+                - name: page
+                  in: query
+                  schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 1000000
+                      default: 1
+                - name: limit
+                  in: query
+                  description: Število komentarjev na stran
+                  schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 50
+                      default: 10
+            responses:
+                "200":
+                    description: Komentarji fotografije; prazen seznam, če jih ni
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/CommentList"
+                "400":
+                    description: Neveljaven id ali parametri
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "404":
+                    description: Fotografija ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Fotografija ne obstaja
+        post:
+            tags: [Photos]
+            summary: Komentiranje fotografije
+            description: Doda komentar prijavljenega uporabnika. Presledki na začetku in koncu se odstranijo.
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id fotografije
+                  schema:
+                      type: string
+                      format: uuid
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/CreateCommentRequest"
+            responses:
+                "201":
+                    description: Komentar je dodan
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Comment"
+                "400":
+                    description: Neveljaven id, neveljavna vsebina ali neveljaven JSON
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "404":
+                    description: Fotografija ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Fotografija ne obstaja
+    /api/comments/{id}:
+        delete:
+            tags: [Photos]
+            summary: Brisanje komentarja
+            description: To lahko naredi avtor komentarja ali admin.
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id komentarja
+                  schema:
+                      type: string
+                      format: uuid
+            responses:
+                "204":
+                    description: Komentar je izbrisan
+                "400":
+                    description: Neveljaven id
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "403":
+                    description: Prijavljen uporabnik ni avtor komentarja in ni admin
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Za to dejanje nimaš pravic
+                "404":
+                    description: Komentar ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Komentar ne obstaja
     /api/categories:
         get:
             tags: [Categories]
@@ -1471,6 +1632,57 @@ components:
                     minimum: 1
                     maximum: 5
                     example: 4
+        CommentList:
+            type: object
+            required: [comments, page, limit, total]
+            properties:
+                comments:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/Comment"
+                page:
+                    type: integer
+                    example: 1
+                limit:
+                    type: integer
+                    example: 10
+                total:
+                    type: integer
+                    description: Število vseh komentarjev fotografije
+                    example: 1
+        Comment:
+            type: object
+            required: [id, content, createdAt, user]
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                content:
+                    type: string
+                    example: Odlična fotografija!
+                createdAt:
+                    type: string
+                    format: date-time
+                user:
+                    type: object
+                    description: Avtor komentarja
+                    required: [id, username]
+                    properties:
+                        id:
+                            type: string
+                            format: uuid
+                        username:
+                            type: string
+                            example: janez
+        CreateCommentRequest:
+            type: object
+            required: [content]
+            properties:
+                content:
+                    type: string
+                    minLength: 1
+                    maxLength: 1000
+                    example: Odlična fotografija!
         Error:
             type: object
             required: [error]

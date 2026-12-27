@@ -5,9 +5,8 @@ import {
     putAttendance,
     removeAttendance,
 } from "../controllers/attendance_controller.js";
-import { Role } from "../generated/prisma/client.js";
 import { authenticate } from "../middleware/authenticate.js";
-import { requireRole } from "../middleware/require_role.js";
+import { requireAccount } from "../middleware/require_role.js";
 import { validate } from "../middleware/validate.js";
 import { setAttendanceSchema } from "../schemas/attendance_schema.js";
 import { eventIdParamsSchema, listMyEventsSchema } from "../schemas/event_schema.js";
@@ -18,8 +17,7 @@ export const attendanceRoutes = Router();
 attendanceRoutes.use(
     ["/events/:id/attendance", "/events/:id/attendees", "/users/me/events"],
     authenticate,
-    // vsaka vloga je dovoljena; zavrne samo token računa, ki ne obstaja več
-    requireRole(...Object.values(Role)),
+    requireAccount,
 );
 
 attendanceRoutes.put(

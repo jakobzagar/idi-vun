@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import type { Role } from "../generated/prisma/client.js";
+import { Role } from "../generated/prisma/client.js";
 import { getUserRole } from "../services/user_service.js";
 
 // Uporabi se za authenticate, ki nastavi userId.
@@ -21,3 +21,6 @@ export function requireRole(...allowedRoles: Role[]) {
         next();
     };
 }
+
+// Vsaka vloga je dovoljena; zavrne samo token računa, ki ne obstaja več.
+export const requireAccount = requireRole(...Object.values(Role));

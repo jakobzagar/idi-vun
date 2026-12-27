@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { paginationSchema } from "./pagination_schema.js";
+import { textSchema } from "./text_schema.js";
 
 const MAX_LATITUDE = 90;
 const MAX_LONGITUDE = 180;
@@ -15,11 +16,6 @@ function isYearAllowed(year: number) {
     return year >= MIN_YEAR && year <= MAX_YEAR;
 }
 
-// PostgreSQL v besedilu ne sprejme ničelnega znaka
-const textSchema = z
-    .string()
-    .trim()
-    .refine((value) => !value.includes("\0"), "Besedilo vsebuje nedovoljen znak");
 const locationTextSchema = textSchema.min(1).max(MAX_LOCATION_TEXT_LENGTH);
 // ostane niz, ker je začetek dneva odvisen od časovnega pasu
 const dateSchema = z.iso

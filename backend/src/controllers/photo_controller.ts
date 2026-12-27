@@ -46,6 +46,6 @@ function sendUnauthorized(response: Response) {
     response.status(401).json({ error: { message: "Prijava je potrebna" } });
 }
 
-function sendPhotoNotFound(response: Response) {
+export function sendPhotoNotFound(response: Response) {
     response.status(404).json({ error: { message: "Fotografija ne obstaja" } });
 }
