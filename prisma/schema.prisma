@@ -37,6 +37,7 @@ model User {
     createdEvents Event[]      @relation("EventCreator")
     attendances   Attendance[]
     photos        Photo[]
+    photoRatings  PhotoRating[]
     comments      Comment[]
     ratings       Rating[]
     refreshTokens RefreshToken[]
@@ -144,6 +145,7 @@ model Photo {
     user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
     event    Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
     comments Comment[]
+    ratings  PhotoRating[]
 
     @@index([eventId, createdAt])
 }
@@ -160,6 +162,22 @@ model Comment {
     photo Photo @relation(fields: [photoId], references: [id], onDelete: Cascade)
 
     @@index([photoId, createdAt])
+}
+
+model PhotoRating {
+    id        String   @id @default(uuid()) @db.Uuid
+    userId    String   @db.Uuid
+    photoId   String   @db.Uuid
+    // razpon od 1 do 5 zagotavlja CHECK v migraciji, ker ga Prisma shema ne podpira
+    score     Int
+    createdAt DateTime @default(now()) @db.Timestamptz(3)
+    updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+    user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+    photo Photo @relation(fields: [photoId], references: [id], onDelete: Cascade)
+
+    @@unique([userId, photoId])
+    @@index([photoId, score])
 }
 
 model Rating {
