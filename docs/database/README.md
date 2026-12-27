@@ -100,6 +100,14 @@ NOT_GOING NOT_GOING
     }
 
 
+  "PhotoRating" {
+    String id "🗝️"
+    Int score
+    DateTime createdAt
+    DateTime updatedAt
+    }
+
+
   "Rating" {
     String id "🗝️"
     Int score
@@ -121,6 +129,8 @@ NOT_GOING NOT_GOING
     "Photo" }o--|| "Event" : "event"
     "Comment" }o--|| "User" : "user"
     "Comment" }o--|| "Photo" : "photo"
+    "PhotoRating" }o--|| "User" : "user"
+    "PhotoRating" }o--|| "Photo" : "photo"
     "Rating" }o--|| "User" : "user"
     "Rating" }o--|| "Event" : "event"
 ```
