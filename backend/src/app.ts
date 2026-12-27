@@ -5,6 +5,7 @@ import { authRoutes } from "./routes/auth_routes.js";
 import { categoryRoutes } from "./routes/category_routes.js";
 import { eventRoutes } from "./routes/event_routes.js";
 import { healthRoutes } from "./routes/health_routes.js";
+import { photoRoutes } from "./routes/photo_routes.js";
 import { userRoutes } from "./routes/user_routes.js";
 import { errorHandler, notFoundHandler } from "./middleware/error_handler.js";
 import { corsMiddleware } from "./middleware/cors.js";
@@ -22,6 +23,7 @@ app.use("/api", authRoutes);
 app.use("/api", userRoutes);
 app.use("/api", eventRoutes);
 app.use("/api", attendanceRoutes);
+app.use("/api", photoRoutes);
 app.use("/api", categoryRoutes);
 app.use("/api", docsRoutes);
 
