@@ -895,6 +895,76 @@ paths:
                             example:
                                 error:
                                     message: Dogodek ne obstaja
+    /api/events/{id}/reviews:
+        post:
+            tags: [Events]
+            summary: Ocena dogodka
+            description: Shrani oceno prijavljenega uporabnika. Dogodek se lahko oceni šele, ko se konča; brez podanega konca se upošteva začetek. Vsak uporabnik lahko dogodek oceni enkrat.
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id dogodka
+                  schema:
+                      type: string
+                      format: uuid
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/CreateReviewRequest"
+            responses:
+                "201":
+                    description: Ocena je shranjena
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Review"
+                "400":
+                    description: Neveljaven id, neveljavni podatki ali neveljaven JSON
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "404":
+                    description: Dogodek ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Dogodek ne obstaja
+                "409":
+                    description: Dogodek se še ni končal ali ga je uporabnik že ocenil
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            examples:
+                                notPast:
+                                    value:
+                                        error:
+                                            message: Dogodek lahko oceniš šele, ko se konča
+                                alreadyReviewed:
+                                    value:
+                                        error:
+                                            message: Dogodek si že ocenil
     /api/events/{id}/photos:
         get:
             tags: [Photos]
@@ -1905,6 +1975,56 @@ components:
                     minLength: 1
                     maxLength: 1000
                     example: Odlična fotografija!
+        Review:
+            type: object
+            required: [id, score, review, createdAt, updatedAt, user]
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                score:
+                    type: integer
+                    minimum: 1
+                    maximum: 5
+                    example: 4
+                review:
+                    type: string
+                    nullable: true
+                    maxLength: 2000
+                    description: Besedilo ocene; null, če ni podano
+                    example: Odličen koncert!
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+                user:
+                    type: object
+                    description: Avtor ocene
+                    required: [id, username]
+                    properties:
+                        id:
+                            type: string
+                            format: uuid
+                        username:
+                            type: string
+                            example: janez
+        CreateReviewRequest:
+            type: object
+            required: [score]
+            properties:
+                score:
+                    type: integer
+                    minimum: 1
+                    maximum: 5
+                    example: 4
+                review:
+                    type: string
+                    nullable: true
+                    maxLength: 2000
+                    description: Neobvezno; prazno besedilo se shrani kot null
+                    example: Odličen koncert!
         Error:
             type: object
             required: [error]
