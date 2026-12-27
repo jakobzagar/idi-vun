@@ -17,7 +17,7 @@ const CATEGORIES_SELECT = {
     orderBy: { category: { name: "asc" } },
 } satisfies Prisma.Event$categoriesArgs;
 
-const EVENT_LIST_SELECT = {
+export const EVENT_LIST_SELECT = {
     id: true,
     title: true,
     startAt: true,
@@ -55,8 +55,7 @@ export async function listEvents({ page, limit, past, ...filters }: ListEventsQu
         prisma.event.findMany({
             where,
             select: EVENT_LIST_SELECT,
-            // najprej najbližji: pri preteklih je to zadnji; id določi vrstni red ob enakem začetku
-            orderBy: [{ startAt: past ? "desc" : "asc" }, { id: "asc" }],
+            orderBy: createPeriodOrder(past),
             skip: (page - 1) * limit,
             take: limit,
         }),
@@ -96,9 +95,14 @@ export async function listMapEvents({ minLat, maxLat, minLng, maxLng }: MapEvent
 }
 
 // Dogodek je pretekel, ko se konča; brez podanega konca šteje začetek.
-function createPeriodFilter(past: boolean, now: Date): Prisma.EventWhereInput {
+export function createPeriodFilter(past: boolean, now: Date): Prisma.EventWhereInput {
     const boundary = past ? { lt: now } : { gte: now };
     return { OR: [{ endAt: boundary }, { endAt: null, startAt: boundary }] };
+}
+
+// Najprej najbližji: pri preteklih je to zadnji. Id določi vrstni red ob enakem začetku.
+export function createPeriodOrder(past: boolean): Prisma.EventOrderByWithRelationInput[] {
+    return [{ startAt: past ? "desc" : "asc" }, { id: "asc" }];
 }
 
 // Vrne pogoj za vsak podan filter; dogodek mora ustrezati vsem.
@@ -138,7 +142,7 @@ function escapeLike(value: string) {
 }
 
 // Izpusti vmesno tabelo, da odgovor vsebuje samo kategorije.
-function flattenCategories<Category, Event extends { categories: { category: Category }[] }>(
+export function flattenCategories<Category, Event extends { categories: { category: Category }[] }>(
     event: Event,
 ) {
     return { ...event, categories: event.categories.map(({ category }) => category) };
