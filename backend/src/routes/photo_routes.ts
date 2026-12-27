@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { putPhotoRating } from "../controllers/photo_controller.js";
+import { putPhotoRating, removePhoto } from "../controllers/photo_controller.js";
 import { Role } from "../generated/prisma/client.js";
 import { authenticate } from "../middleware/authenticate.js";
 import { requireRole } from "../middleware/require_role.js";
@@ -17,4 +17,11 @@ photoRoutes.put(
     requireAccount,
     validate({ params: photoIdParamsSchema, body: ratePhotoSchema }),
     putPhotoRating,
+);
+photoRoutes.delete(
+    "/photos/:id",
+    authenticate,
+    requireAccount,
+    validate({ params: photoIdParamsSchema }),
+    removePhoto,
 );
