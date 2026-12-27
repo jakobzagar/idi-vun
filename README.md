@@ -8,12 +8,13 @@
 
 Projekt ima pripravljeno osnovno razvojno okolje:
 
-- Frontend: React 19, TypeScript, Vite 8 in Tailwind CSS 4; začetna stran z demonstracijskim števcem.
-- Backend: Node.js, TypeScript in Express 5; endpoint `GET /api/health`, ki vrne `{"status":"ok"}`.
+- Frontend: React 19, TypeScript, Vite 8 in Tailwind CSS 4; stran za prijavo in registracijo.
+- Backend: Node.js, TypeScript in Express 5; registracija, prijava, vloge uporabnikov ter pregled, ustvarjanje, urejanje in brisanje dogodkov. Endpointi so opisani v `backend/openapi.yaml`.
+- Podatkovna baza: PostgreSQL s Prisma shemo in migracijami.
 - npm workspaces s skupnim korenskim `package-lock.json`.
 - Preverjanje tipov, ESLint in produkcijska gradnja za obe aplikaciji.
 
-Paket `shared` je še brez implementacije. Podatkovna baza, prijava in funkcionalnosti dogodkov še niso implementirane. Mapa za GitHub Actions je pripravljena, CI workflow še ni dodan.
+Paket `shared` je še brez implementacije. Frontend še ne prikazuje dogodkov. Mapa za GitHub Actions je pripravljena, CI workflow še ni dodan.
 
 ## Načrtovane funkcionalnosti
 

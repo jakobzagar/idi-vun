@@ -1,7 +1,11 @@
 import type { Prisma } from "../generated/prisma/client.js";
 import { deletePhotoFiles } from "../lib/photo_storage.js";
 import { prisma } from "../lib/prisma.js";
-import type { ListEventsQuery, UpdateEventInput } from "../schemas/event_schema.js";
+import type {
+    CreateEventInput,
+    ListEventsQuery,
+    UpdateEventInput,
+} from "../schemas/event_schema.js";
 
 const CATEGORIES_SELECT = {
     select: { category: { select: { id: true, name: true, slug: true } } },
@@ -76,8 +80,38 @@ function flattenCategories<Category, Event extends { categories: { category: Cat
 }
 
 // Vrne null, če dogodek ne obstaja.
+export async function getEventDetails(id: string) {
+    const event = await prisma.event.findUnique({ where: { id }, select: EVENT_DETAILS_SELECT });
+    return event && flattenCategories(event);
+}
+
+// Vrne null, če dogodek ne obstaja.
 export async function getEventCreator(id: string) {
     return prisma.event.findUnique({ where: { id }, select: { createdById: true } });
+}
+
+// Vrne invalidField, če je konec pred začetkom ali kategorija ne obstaja.
+export async function createEvent(creatorId: string, input: CreateEventInput) {
+    const { categoryIds = [], location, ...fields } = input;
+
+    return prisma.$transaction(async (transaction) => {
+        const invalid = await findInvalidField(transaction, { ...fields, categoryIds });
+        if (invalid) {
+            return invalid;
+        }
+
+        const data: Prisma.EventCreateInput = {
+            ...fields,
+            creator: { connect: { id: creatorId } },
+            categories: { create: createCategoryLinks(categoryIds) },
+        };
+        if (location) {
+            data.location = { create: location };
+        }
+
+        const event = await transaction.event.create({ data, select: EVENT_DETAILS_SELECT });
+        return { event: flattenCategories(event) };
+    });
 }
 
 // Vrne null, če dogodek ne obstaja, in invalidField, če podatki niso skladni z bazo.
@@ -95,24 +129,16 @@ export async function updateEvent(id: string, input: UpdateEventInput) {
 
         const startAt = fields.startAt ?? current.startAt;
         const endAt = fields.endAt === undefined ? current.endAt : fields.endAt;
-        if (endAt && endAt < startAt) {
-            return { invalidField: "endAt", message: "Konec ne sme biti pred začetkom" };
-        }
-
-        if (categoryIds) {
-            const found = await transaction.category.count({ where: { id: { in: categoryIds } } });
-            if (found !== categoryIds.length) {
-                return { invalidField: "categoryIds", message: "Kategorija ne obstaja" };
-            }
+        const invalid = await findInvalidField(transaction, { startAt, endAt, categoryIds });
+        if (invalid) {
+            return invalid;
         }
 
         const data: Prisma.EventUpdateInput = { ...fields };
         if (categoryIds) {
             data.categories = {
                 deleteMany: {},
-                create: categoryIds.map((categoryId) => ({
-                    category: { connect: { id: categoryId } },
-                })),
+                create: createCategoryLinks(categoryIds),
             };
         }
         // staro lokacijo lahko uporablja tudi drug dogodek, zato je ne spreminjamo
@@ -131,6 +157,35 @@ export async function updateEvent(id: string, input: UpdateEventInput) {
 
         return { event: flattenCategories(event) };
     });
+}
+
+interface EventConsistencyFields {
+    startAt: Date;
+    endAt?: Date | null | undefined;
+    categoryIds?: string[] | undefined;
+}
+
+// Pravila, skupna ustvarjanju in urejanju, ki jih shema ne more preveriti. Vrne null, če so izpolnjena.
+async function findInvalidField(
+    transaction: Prisma.TransactionClient,
+    { startAt, endAt, categoryIds }: EventConsistencyFields,
+) {
+    if (endAt && endAt < startAt) {
+        return { invalidField: "endAt", message: "Konec ne sme biti pred začetkom" };
+    }
+
+    if (categoryIds?.length) {
+        const found = await transaction.category.count({ where: { id: { in: categoryIds } } });
+        if (found !== categoryIds.length) {
+            return { invalidField: "categoryIds", message: "Kategorija ne obstaja" };
+        }
+    }
+
+    return null;
+}
+
+function createCategoryLinks(categoryIds: string[]) {
+    return categoryIds.map((categoryId) => ({ category: { connect: { id: categoryId } } }));
 }
 
 // Izbriše dogodek in datoteke njegovih fotografij. Vrne false, če dogodek ne obstaja.

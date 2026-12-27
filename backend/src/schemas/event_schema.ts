@@ -21,9 +21,23 @@ const MAX_TITLE_LENGTH = 200;
 const MAX_DESCRIPTION_LENGTH = 5000;
 const MAX_LOCATION_TEXT_LENGTH = 200;
 const MAX_CATEGORIES = 20;
+const MIN_YEAR = 2000;
+const MAX_YEAR = 2100;
 
-const dateTimeSchema = z.iso.datetime({ offset: true }).transform((value) => new Date(value));
-const locationTextSchema = z.string().trim().min(1).max(MAX_LOCATION_TEXT_LENGTH);
+// brez omejitve bi skrajni datumi povzročili napako v bazi ali se vrnili kot null
+const dateTimeSchema = z.iso
+    .datetime({ offset: true })
+    .transform((value) => new Date(value))
+    .refine((date) => {
+        const year = date.getUTCFullYear();
+        return year >= MIN_YEAR && year <= MAX_YEAR;
+    }, `Leto mora biti med ${MIN_YEAR} in ${MAX_YEAR}`);
+// PostgreSQL v besedilu ne sprejme ničelnega znaka
+const textSchema = z
+    .string()
+    .trim()
+    .refine((value) => !value.includes("\0"), "Besedilo vsebuje nedovoljen znak");
+const locationTextSchema = textSchema.min(1).max(MAX_LOCATION_TEXT_LENGTH);
 
 const locationSchema = z
     .object({
@@ -40,8 +54,13 @@ const locationSchema = z
 
 // Pravila za polja dogodka, skupna ustvarjanju in urejanju.
 const eventFieldsSchema = z.object({
-    title: z.string().trim().min(1).max(MAX_TITLE_LENGTH),
-    description: z.string().trim().max(MAX_DESCRIPTION_LENGTH).nullable().optional(),
+    title: textSchema.min(1).max(MAX_TITLE_LENGTH),
+    // prazen opis shranimo enako kot manjkajočega
+    description: textSchema
+        .max(MAX_DESCRIPTION_LENGTH)
+        .transform((value) => value || null)
+        .nullable()
+        .optional(),
     startAt: dateTimeSchema,
     endAt: dateTimeSchema.nullable().optional(),
     categoryIds: z
@@ -51,6 +70,10 @@ const eventFieldsSchema = z.object({
         .optional(),
     location: locationSchema.nullable().optional(),
 });
+
+export const createEventSchema = eventFieldsSchema;
+
+export type CreateEventInput = z.output<typeof createEventSchema>;
 
 // Konec glede na začetek preveri service, ker je lahko eden od njiju že v bazi.
 export const updateEventSchema = eventFieldsSchema
