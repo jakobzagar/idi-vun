@@ -29,6 +29,10 @@ function setRefreshCookie(response: Response, refreshToken: string) {
   });
 }
 
+export function clearRefreshCookie(response: Response) {
+  response.clearCookie(REFRESH_COOKIE_NAME, REFRESH_COOKIE_OPTIONS);
+}
+
 function readRefreshCookie(request: Request): string | null {
   const token: unknown = request.cookies[REFRESH_COOKIE_NAME];
   // cookie-parser vrednosti s predpono "j:" pretvori v objekt
@@ -87,7 +91,7 @@ export async function logout(request: Request, response: Response) {
     await revokeRefreshToken(refreshToken);
   }
 
-  response.clearCookie(REFRESH_COOKIE_NAME, REFRESH_COOKIE_OPTIONS);
+  clearRefreshCookie(response);
   response.status(204).end();
 }
 

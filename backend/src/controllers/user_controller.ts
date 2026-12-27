@@ -1,6 +1,56 @@
 import type { Request, Response } from "express";
-import type { UpdateRoleInput, UserIdParams } from "../schemas/user_schema.js";
-import { updateUserRole } from "../services/user_service.js";
+import type { UpdateProfileInput, UpdateRoleInput, UserIdParams } from "../schemas/user_schema.js";
+import {
+    deleteUser,
+    getUserProfile,
+    updateUserProfile,
+    updateUserRole,
+} from "../services/user_service.js";
+import { clearRefreshCookie } from "./auth_controller.js";
+import { sendUnauthorized } from "./error_responses.js";
+
+export async function getProfile(request: Request<UserIdParams>, response: Response) {
+    const profile = await getUserProfile(request.params.id);
+
+    if (!profile) {
+        sendUserNotFound(response);
+        return;
+    }
+
+    response.json(profile);
+}
+
+export async function patchProfile(
+    request: Request<Request["params"], unknown, UpdateProfileInput>,
+    response: Response,
+) {
+    const result = request.userId
+        ? await updateUserProfile(request.userId, request.body)
+        : "user_not_found";
+
+    // token je lahko še veljaven, čeprav je račun že izbrisan
+    if (result === "user_not_found") {
+        sendUnauthorized(response);
+        return;
+    }
+
+    if (result === "username_taken") {
+        response.status(409).json({ error: { message: "Uporabniško ime je zasedeno" } });
+        return;
+    }
+
+    response.json(result);
+}
+
+export async function removeAccount(request: Request, response: Response) {
+    if (!request.userId || !(await deleteUser(request.userId))) {
+        sendUnauthorized(response);
+        return;
+    }
+
+    clearRefreshCookie(response);
+    response.status(204).end();
+}
 
 export async function updateRole(
     request: Request<UserIdParams, unknown, UpdateRoleInput>,
@@ -15,9 +65,13 @@ export async function updateRole(
     const user = await updateUserRole(request.params.id, request.body.role);
 
     if (!user) {
-        response.status(404).json({ error: { message: "Uporabnik ne obstaja" } });
+        sendUserNotFound(response);
         return;
     }
 
     response.json(user);
+}
+
+function sendUserNotFound(response: Response) {
+    response.status(404).json({ error: { message: "Uporabnik ne obstaja" } });
 }
