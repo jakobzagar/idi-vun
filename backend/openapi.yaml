@@ -236,6 +236,110 @@ paths:
                             example:
                                 error:
                                     message: Prijava je potrebna
+    /api/users/{id}:
+        get:
+            tags: [Users]
+            summary: Javni profil uporabnika
+            description: Prijava ni potrebna. Emaila in vloge odgovor ne vsebuje.
+            security: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id uporabnika
+                  schema:
+                      type: string
+                      format: uuid
+            responses:
+                "200":
+                    description: Profil uporabnika
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/UserProfile"
+                "400":
+                    description: Neveljaven id
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "404":
+                    description: Uporabnik ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Uporabnik ne obstaja
+    /api/users/me:
+        patch:
+            tags: [Users]
+            summary: Urejanje svojega profila
+            description: Spremeni samo poslana polja, vsaj eno je obvezno.
+            security:
+                - bearerAuth: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/UpdateProfileRequest"
+            responses:
+                "200":
+                    description: Profil je posodobljen
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/User"
+                "400":
+                    description: Neveljavni podatki, prazno telo ali neveljaven JSON
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "409":
+                    description: Uporabniško ime je zasedeno
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Uporabniško ime je zasedeno
+        delete:
+            tags: [Users]
+            summary: Brisanje svojega računa
+            description: Trajno izbriše račun, vse prijave ter uporabnikove fotografije, komentarje, ocene in udeležbe, skupaj z datotekami slik. Dogodki, ki jih je ustvaril, ostanejo brez avtorja. Izbriše tudi piškotek z refresh tokenom.
+            security:
+                - bearerAuth: []
+            responses:
+                "204":
+                    description: Račun je izbrisan
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
     /api/users/{id}/role:
         patch:
             tags: [Users]
@@ -1671,6 +1775,14 @@ components:
             properties:
                 role:
                     $ref: "#/components/schemas/Role"
+        UpdateProfileRequest:
+            type: object
+            minProperties: 1
+            properties:
+                username:
+                    type: string
+                    pattern: "^[A-Za-z0-9_]{3,30}$"
+                    example: ana_novak
         LoginResponse:
             type: object
             required: [accessToken, user]
@@ -1699,6 +1811,22 @@ components:
                     type: string
                 role:
                     $ref: "#/components/schemas/Role"
+                createdAt:
+                    type: string
+                    format: date-time
+        UserProfile:
+            type: object
+            required: [id, username, avatarUrl, createdAt]
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                username:
+                    type: string
+                avatarUrl:
+                    type: string
+                    nullable: true
+                    description: Naslov profilne slike; null, če je uporabnik nima
                 createdAt:
                     type: string
                     format: date-time
