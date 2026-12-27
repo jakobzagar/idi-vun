@@ -52,7 +52,7 @@ npm ci
 npm run env:setup
 ```
 
-Ob prvem zagonu ustvari `.env` datoteki iz vzorcev; obstoječe lokalne nastavitve ohrani.
+Ob prvem zagonu ustvari `.env` datoteki iz vzorcev in vanju zapiše naključni JWT skrivnosti; obstoječe lokalne nastavitve ohrani. Če `backend/.env` že imaš, skrivnosti dodaj sam. Vrednost ustvariš z `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`, za vsako skrivnost svojo.
 
 Obe aplikaciji lahko zaženeš skupaj z `npm run dev:all`; `Ctrl+C` ustavi oba strežnika.
 
@@ -76,7 +76,8 @@ Frontend je privzeto na `http://localhost:5173`, backend pa na `http://localhost
 | --- | --- | --- | --- |
 | `frontend/.env` | `VITE_API_BASE_URL` | `/api` | Predvidena osnova za klice API-ja; trenutna stran je še ne uporablja. |
 | `backend/.env` | `PORT` | `3000` | Vrata API-strežnika. |
-| `backend/.env` | `FRONTEND_URL` | `http://localhost:5173` |
+| `backend/.env` | `FRONTEND_URL` | `http://localhost:5173` | Naslov frontenda za CORS. Če ni lokalen, se piškotek pošilja samo prek HTTPS. |
+| `backend/.env` | `TRUST_PROXY_HOPS` | `0` | Število posrednikov (npr. nginx) pred backendom; potrebno za pravilno omejevanje poskusov po IP. |
 | `backend/.env` | `JWT_ACCESS_SECRET` | – | Skrivnost za podpisovanje access tokenov (obvezna). |
 | `backend/.env` | `JWT_REFRESH_SECRET` | – | Skrivnost za podpisovanje refresh tokenov (obvezna). |
 

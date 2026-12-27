@@ -56,8 +56,22 @@ function validateForm(values: FormValues, mode: Mode) {
     return errors
 }
 
+type SubmitResult = { failure: string; errors?: FieldErrors }
+
+// Pri vsakem polju prikažemo prvo napako, ki jo vrne strežnik.
+function readFieldErrors(fields: unknown, mode: Mode): FieldErrors {
+    const errors: FieldErrors = {}
+    if (!Array.isArray(fields)) return errors
+
+    for (const { field, message } of fields) {
+        const name = FORM_FIELDS[mode].find((formField) => formField === field)
+        if (name && !errors[name]) errors[name] = message
+    }
+    return errors
+}
+
 // Strežniku pošljemo samo podatke za izbrani obrazec.
-async function sendForm(values: FormValues, mode: Mode): Promise<string> {
+async function sendForm(values: FormValues, mode: Mode): Promise<SubmitResult> {
     const isLogin = mode === 'login'
     const { email, username, password } = values
     const payload = isLogin ? { email, password } : { username, email, password }
@@ -77,22 +91,23 @@ async function sendForm(values: FormValues, mode: Mode): Promise<string> {
             response.status >= 500 ||
             (response.ok && response.status !== 204 && !result)
         ) {
-            return 'Storitev trenutno ni na voljo. Poskusi pozneje.'
+            return { failure: 'Storitev trenutno ni na voljo. Poskusi pozneje.' }
         } else if (response.status === 429) {
-            return 'Preveč poskusov. Počakaj nekaj minut in poskusi znova.'
+            return { failure: 'Preveč poskusov. Počakaj nekaj minut in poskusi znova.' }
         } else if (isLogin && response.status === 401) {
-            return 'E-poštni naslov ali geslo ni pravilno.'
+            return { failure: 'E-poštni naslov ali geslo ni pravilno.' }
         } else if (!isLogin && response.status === 409) {
-            return 'Uporabniško ime ali e-poštni naslov je že v uporabi.'
+            return { failure: 'Uporabniško ime ali e-poštni naslov je že v uporabi.' }
         } else if (!response.ok || result?.success === false || result?.error) {
-            return typeof result?.message === 'string' && result.message.trim()
-                ? result.message
-                : 'Preveri vnesene podatke in poskusi znova.'
+            return {
+                failure: result?.error?.message || 'Preveri vnesene podatke in poskusi znova.',
+                errors: readFieldErrors(result?.error?.fields, mode),
+            }
         } else {
-            return ''
+            return { failure: '' }
         }
     } catch {
-        return 'Povezava s strežnikom ni uspela. Poskusi znova.'
+        return { failure: 'Povezava s strežnikom ni uspela. Poskusi znova.' }
     }
 }
 
@@ -203,11 +218,12 @@ function AuthForm({
 
         const focusedElement = document.activeElement
         setPending(true)
-        const message = await sendForm(values, mode)
+        const { failure: message, errors: serverErrors = {} } = await sendForm(values, mode)
         setPending(false)
 
         if (message) {
             setFailure(message)
+            setErrors(serverErrors)
             // Po napaki omogoči ponovni poskus s tipko Enter.
             if (focusedElement instanceof HTMLElement) {
                 requestAnimationFrame(() => {
