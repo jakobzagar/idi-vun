@@ -30,6 +30,7 @@ model User {
     email        String   @unique
     passwordHash String
     username     String   @unique
+    avatarUrl    String?  @db.Text
     role         Role     @default(USER)
     createdAt    DateTime @default(now()) @db.Timestamptz(3)
     updatedAt    DateTime @updatedAt @db.Timestamptz(3)

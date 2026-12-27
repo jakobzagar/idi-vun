@@ -22,6 +22,7 @@ NOT_GOING NOT_GOING
     String email
     String passwordHash
     String username
+    String avatarUrl "❓"
     Role role
     DateTime createdAt
     DateTime updatedAt
