@@ -8,15 +8,48 @@ const MAX_LIMIT = 50;
 // brez omejitve bi preveliko število povzročilo napako v bazi
 const MAX_PAGE = 1_000_000;
 
-export const listEventsSchema = z.object({
-    page: z.coerce.number().int().min(1).max(MAX_PAGE).default(1),
-    limit: z.coerce.number().int().min(1).max(MAX_LIMIT).default(DEFAULT_LIMIT),
-    // z.coerce.boolean bi tudi niz "false" pretvoril v true
-    past: z
-        .enum(["true", "false"])
-        .default("false")
-        .transform((value) => value === "true"),
-});
+const MAX_LOCATION_TEXT_LENGTH = 200;
+const MAX_SLUG_LENGTH = 200;
+const MAX_SEARCH_LENGTH = 200;
+const MIN_YEAR = 2000;
+const MAX_YEAR = 2100;
+const YEAR_MESSAGE = `Leto mora biti med ${MIN_YEAR} in ${MAX_YEAR}`;
+
+function isYearAllowed(year: number) {
+    return year >= MIN_YEAR && year <= MAX_YEAR;
+}
+
+// PostgreSQL v besedilu ne sprejme ničelnega znaka
+const textSchema = z
+    .string()
+    .trim()
+    .refine((value) => !value.includes("\0"), "Besedilo vsebuje nedovoljen znak");
+const locationTextSchema = textSchema.min(1).max(MAX_LOCATION_TEXT_LENGTH);
+// ostane niz, ker je začetek dneva odvisen od časovnega pasu
+const dateSchema = z.iso
+    .date({ abort: true })
+    .refine((value) => isYearAllowed(Number(value.slice(0, 4))), YEAR_MESSAGE);
+
+export const listEventsSchema = z
+    .object({
+        page: z.coerce.number().int().min(1).max(MAX_PAGE).default(1),
+        limit: z.coerce.number().int().min(1).max(MAX_LIMIT).default(DEFAULT_LIMIT),
+        // z.coerce.boolean bi tudi niz "false" pretvoril v true
+        past: z
+            .enum(["true", "false"])
+            .default("false")
+            .transform((value) => value === "true"),
+        city: locationTextSchema.optional(),
+        from: dateSchema.optional(),
+        to: dateSchema.optional(),
+        category: textSchema.min(1).max(MAX_SLUG_LENGTH).optional(),
+        search: textSchema.min(1).max(MAX_SEARCH_LENGTH).optional(),
+    })
+    // datuma v obliki LLLL-MM-DD lahko primerjamo kot niza
+    .refine(({ from, to }) => !from || !to || from <= to, {
+        path: ["to"],
+        message: "to ne sme biti pred from",
+    });
 
 export type ListEventsQuery = z.output<typeof listEventsSchema>;
 
@@ -45,25 +78,13 @@ export type MapEventsQuery = z.output<typeof mapEventsSchema>;
 
 const MAX_TITLE_LENGTH = 200;
 const MAX_DESCRIPTION_LENGTH = 5000;
-const MAX_LOCATION_TEXT_LENGTH = 200;
 const MAX_CATEGORIES = 20;
-const MIN_YEAR = 2000;
-const MAX_YEAR = 2100;
 
 // brez omejitve bi skrajni datumi povzročili napako v bazi ali se vrnili kot null
 const dateTimeSchema = z.iso
     .datetime({ offset: true })
     .transform((value) => new Date(value))
-    .refine((date) => {
-        const year = date.getUTCFullYear();
-        return year >= MIN_YEAR && year <= MAX_YEAR;
-    }, `Leto mora biti med ${MIN_YEAR} in ${MAX_YEAR}`);
-// PostgreSQL v besedilu ne sprejme ničelnega znaka
-const textSchema = z
-    .string()
-    .trim()
-    .refine((value) => !value.includes("\0"), "Besedilo vsebuje nedovoljen znak");
-const locationTextSchema = textSchema.min(1).max(MAX_LOCATION_TEXT_LENGTH);
+    .refine((date) => isYearAllowed(date.getUTCFullYear()), YEAR_MESSAGE);
 
 const locationSchema = z
     .object({

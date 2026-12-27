@@ -1,4 +1,5 @@
 import type { Prisma } from "../generated/prisma/client.js";
+import { getStartOfLocalDay } from "../lib/local_date.js";
 import { deletePhotoFiles } from "../lib/photo_storage.js";
 import { prisma } from "../lib/prisma.js";
 import type {
@@ -47,8 +48,8 @@ const EVENT_DETAILS_SELECT = {
     creator: { select: { id: true, username: true } },
 } satisfies Prisma.EventSelect;
 
-export async function listEvents({ page, limit, past }: ListEventsQuery) {
-    const where = createPeriodFilter(past, new Date());
+export async function listEvents({ page, limit, past, ...filters }: ListEventsQuery) {
+    const where = { AND: [createPeriodFilter(past, new Date()), ...createListFilters(filters)] };
 
     const [events, total] = await prisma.$transaction([
         prisma.event.findMany({
@@ -98,6 +99,42 @@ export async function listMapEvents({ minLat, maxLat, minLng, maxLng }: MapEvent
 function createPeriodFilter(past: boolean, now: Date): Prisma.EventWhereInput {
     const boundary = past ? { lt: now } : { gte: now };
     return { OR: [{ endAt: boundary }, { endAt: null, startAt: boundary }] };
+}
+
+// Vrne pogoj za vsak podan filter; dogodek mora ustrezati vsem.
+function createListFilters({
+    city,
+    from,
+    to,
+    category,
+    search,
+}: Omit<ListEventsQuery, "page" | "limit" | "past">): Prisma.EventWhereInput[] {
+    const filters: Prisma.EventWhereInput[] = [];
+
+    if (city) {
+        filters.push({ location: { city: { equals: escapeLike(city), mode: "insensitive" } } });
+    }
+    if (from) {
+        filters.push({ startAt: { gte: getStartOfLocalDay(from) } });
+    }
+    if (to) {
+        // do začetka naslednjega dne, da je dan to vključen v celoti
+        filters.push({ startAt: { lt: getStartOfLocalDay(to, 1) } });
+    }
+    if (category) {
+        filters.push({ categories: { some: { category: { slug: category } } } });
+    }
+    if (search) {
+        const contains = { contains: escapeLike(search), mode: "insensitive" } as const;
+        filters.push({ OR: [{ title: contains }, { description: contains }] });
+    }
+
+    return filters;
+}
+
+// Prisma pri mode: "insensitive" uporabi ILIKE in znakov %, _ in \ ne ubeži sama.
+function escapeLike(value: string) {
+    return value.replace(/[\\%_]/g, "\\$&");
 }
 
 // Izpusti vmesno tabelo, da odgovor vsebuje samo kategorije.
