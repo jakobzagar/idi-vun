@@ -5,6 +5,8 @@ info:
 tags:
     - name: Health
       description: Stanje strežnika
+    - name: Auth
+      description: Uporabniški računi
 paths:
     /api/health:
         get:
@@ -31,6 +33,51 @@ paths:
                             example:
                                 status: error
                                 database: disconnected
+    /api/auth/register:
+        post:
+            tags: [Auth]
+            summary: Registracija novega uporabnika
+            description: Ustvari račun. Uporabnika ne prijavi.
+            security: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/RegisterRequest"
+                        example:
+                            email: ana@example.com
+                            username: ana_novak
+                            password: primer-gesla
+            responses:
+                "201":
+                    description: Račun je ustvarjen
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/User"
+                "400":
+                    description: Neveljavni podatki ali neveljaven JSON
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                                    fields:
+                                        - location: body
+                                          field: email
+                                          message: Neveljaven e-poštni naslov
+                "409":
+                    description: Email ali uporabniško ime že obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Email ali uporabniško ime že obstaja
 components:
     securitySchemes:
         bearerAuth:
@@ -48,3 +95,55 @@ components:
                 database:
                     type: string
                     enum: [connected, disconnected]
+        RegisterRequest:
+            type: object
+            required: [email, username, password]
+            properties:
+                email:
+                    type: string
+                    format: email
+                    description: Shrani se z malimi črkami.
+                username:
+                    type: string
+                    pattern: "^[A-Za-z0-9_]{3,30}$"
+                password:
+                    type: string
+                    format: password
+                    minLength: 8
+                    description: Največ 72 bajtov.
+        User:
+            type: object
+            required: [id, email, username, createdAt]
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                email:
+                    type: string
+                    format: email
+                username:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+        Error:
+            type: object
+            required: [error]
+            properties:
+                error:
+                    type: object
+                    required: [message]
+                    properties:
+                        message:
+                            type: string
+                        fields:
+                            type: array
+                            items:
+                                type: object
+                                properties:
+                                    location:
+                                        type: string
+                                    field:
+                                        type: string
+                                    message:
+                                        type: string
