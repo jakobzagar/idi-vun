@@ -304,7 +304,7 @@ paths:
         get:
             tags: [Events]
             summary: Seznam dogodkov po straneh
-            description: Privzeto vrne prihajajoče dogodke, tudi tiste, ki še trajajo. Razvrščeni so po začetku, najprej najbližji; pri preteklih je prvi zadnji dogodek. Prijava ni potrebna.
+            description: Privzeto vrne prihajajoče dogodke, tudi tiste, ki še trajajo. Razvrščeni so po začetku, najprej najbližji; pri preteklih je prvi zadnji dogodek. Filtri so neobvezni, dogodek mora ustrezati vsem podanim. Prijava ni potrebna.
             security: []
             parameters:
                 - name: page
@@ -328,9 +328,44 @@ paths:
                   schema:
                       type: boolean
                       default: false
+                - name: city
+                  in: query
+                  description: Celotno ime kraja; velike in male črke niso pomembne
+                  schema:
+                      type: string
+                      minLength: 1
+                      maxLength: 200
+                - name: from
+                  in: query
+                  description: Najzgodnejši datum začetka (LLLL-MM-DD) po slovenskem času; leto med 2000 in 2100
+                  schema:
+                      type: string
+                      format: date
+                      example: "2027-06-01"
+                - name: to
+                  in: query
+                  description: Najpoznejši datum začetka (LLLL-MM-DD) po slovenskem času, vključno s tem dnem; ne sme biti pred from
+                  schema:
+                      type: string
+                      format: date
+                      example: "2027-06-30"
+                - name: category
+                  in: query
+                  description: Slug kategorije
+                  schema:
+                      type: string
+                      minLength: 1
+                      maxLength: 200
+                - name: search
+                  in: query
+                  description: Besedilo, ki ga vsebuje naslov ali opis; velike in male črke niso pomembne
+                  schema:
+                      type: string
+                      minLength: 1
+                      maxLength: 200
             responses:
                 "200":
-                    description: Seznam dogodkov; prazen, če na strani ni dogodkov
+                    description: Seznam dogodkov; prazen, če na strani ni dogodkov ali ni zadetkov
                     content:
                         application/json:
                             schema:
