@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+const MAX_LATITUDE = 90;
+const MAX_LONGITUDE = 180;
+
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
 // brez omejitve bi preveliko število povzročilo napako v bazi
@@ -16,6 +19,29 @@ export const listEventsSchema = z.object({
 });
 
 export type ListEventsQuery = z.output<typeof listEventsSchema>;
+
+function createCoordinateSchema(limit: number) {
+    // min(1), ker bi se prazen niz pretvoril v 0
+    return z.string().trim().min(1).transform(Number).pipe(z.number().min(-limit).max(limit));
+}
+
+export const mapEventsSchema = z
+    .object({
+        minLat: createCoordinateSchema(MAX_LATITUDE),
+        maxLat: createCoordinateSchema(MAX_LATITUDE),
+        minLng: createCoordinateSchema(MAX_LONGITUDE),
+        maxLng: createCoordinateSchema(MAX_LONGITUDE),
+    })
+    .refine(({ minLat, maxLat }) => minLat <= maxLat, {
+        path: ["maxLat"],
+        message: "maxLat ne sme biti manjši od minLat",
+    })
+    .refine(({ minLng, maxLng }) => minLng <= maxLng, {
+        path: ["maxLng"],
+        message: "maxLng ne sme biti manjši od minLng",
+    });
+
+export type MapEventsQuery = z.output<typeof mapEventsSchema>;
 
 const MAX_TITLE_LENGTH = 200;
 const MAX_DESCRIPTION_LENGTH = 5000;
@@ -44,8 +70,8 @@ const locationSchema = z
         name: locationTextSchema,
         address: locationTextSchema.nullable().optional(),
         city: locationTextSchema,
-        latitude: z.number().min(-90).max(90).nullable().optional(),
-        longitude: z.number().min(-180).max(180).nullable().optional(),
+        latitude: z.number().min(-MAX_LATITUDE).max(MAX_LATITUDE).nullable().optional(),
+        longitude: z.number().min(-MAX_LONGITUDE).max(MAX_LONGITUDE).nullable().optional(),
     })
     .refine(
         ({ latitude, longitude }) => (latitude == null) === (longitude == null),

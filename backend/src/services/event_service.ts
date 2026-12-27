@@ -4,9 +4,12 @@ import { prisma } from "../lib/prisma.js";
 import type {
     CreateEventInput,
     ListEventsQuery,
+    MapEventsQuery,
     UpdateEventInput,
 } from "../schemas/event_schema.js";
 import { CATEGORY_SELECT } from "./category_service.js";
+
+const MAX_MAP_EVENTS = 500;
 
 const CATEGORIES_SELECT = {
     select: { category: { select: CATEGORY_SELECT } },
@@ -65,6 +68,30 @@ export async function listEvents({ page, limit, past }: ListEventsQuery) {
         limit,
         total,
     };
+}
+
+export async function listMapEvents({ minLat, maxLat, minLng, maxLng }: MapEventsQuery) {
+    const events = await prisma.event.findMany({
+        where: {
+            ...createPeriodFilter(false, new Date()),
+            // pogoj izloči tudi dogodke brez lokacije ali koordinat
+            location: {
+                latitude: { gte: minLat, lte: maxLat },
+                longitude: { gte: minLng, lte: maxLng },
+            },
+        },
+        select: {
+            id: true,
+            title: true,
+            startAt: true,
+            location: { select: { latitude: true, longitude: true } },
+        },
+        // ob preseženi omejitvi ostanejo najbližji dogodki
+        orderBy: [{ startAt: "asc" }, { id: "asc" }],
+        take: MAX_MAP_EVENTS,
+    });
+
+    return events.map(({ location, ...event }) => ({ ...event, ...location }));
 }
 
 // Dogodek je pretekel, ko se konča; brez podanega konca šteje začetek.

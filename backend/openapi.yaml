@@ -399,6 +399,72 @@ paths:
                             example:
                                 error:
                                     message: Za to dejanje nimaš pravic
+    /api/events/map:
+        get:
+            tags: [Events]
+            summary: Dogodki za zemljevid
+            description: Vrne prihajajoče dogodke znotraj območja, tudi tiste, ki še trajajo. Dogodki brez koordinat so izpuščeni. Vrne največ 500 dogodkov, najprej najbližje po začetku. Prijava ni potrebna.
+            security: []
+            parameters:
+                - name: minLat
+                  in: query
+                  required: true
+                  description: Južni rob območja
+                  schema:
+                      type: number
+                      minimum: -90
+                      maximum: 90
+                - name: maxLat
+                  in: query
+                  required: true
+                  description: Severni rob območja; ne sme biti manjši od minLat
+                  schema:
+                      type: number
+                      minimum: -90
+                      maximum: 90
+                - name: minLng
+                  in: query
+                  required: true
+                  description: Zahodni rob območja
+                  schema:
+                      type: number
+                      minimum: -180
+                      maximum: 180
+                - name: maxLng
+                  in: query
+                  required: true
+                  description: Vzhodni rob območja; ne sme biti manjši od minLng
+                  schema:
+                      type: number
+                      minimum: -180
+                      maximum: 180
+            responses:
+                "200":
+                    description: Dogodki na območju; prazen seznam, če jih ni
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/MapEventList"
+                            example:
+                                events:
+                                    - id: 7a1d5c3e-2b4f-4e86-9d10-6c8f0b2a4e31
+                                      title: Koncert na Lentu
+                                      startAt: "2027-06-25T18:00:00.000Z"
+                                      latitude: 46.5567
+                                      longitude: 15.6459
+                "400":
+                    description: Parameter manjka ali ni veljaven
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                                    fields:
+                                        - location: query
+                                          field: maxLat
+                                          message: maxLat ne sme biti manjši od minLat
     /api/events/{id}:
         get:
             tags: [Events]
@@ -756,6 +822,31 @@ components:
                     type: array
                     items:
                         $ref: "#/components/schemas/Category"
+        MapEventList:
+            type: object
+            required: [events]
+            properties:
+                events:
+                    type: array
+                    maxItems: 500
+                    items:
+                        $ref: "#/components/schemas/MapEvent"
+        MapEvent:
+            type: object
+            required: [id, title, startAt, latitude, longitude]
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                title:
+                    type: string
+                startAt:
+                    type: string
+                    format: date-time
+                latitude:
+                    type: number
+                longitude:
+                    type: number
         Event:
             type: object
             required: [id, title, description, startAt, endAt, createdAt, updatedAt, location, categories, creator]
