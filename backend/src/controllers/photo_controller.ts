@@ -61,6 +61,13 @@ export async function postEventPhoto(
         return;
     }
 
+    if (result === "invalid_image") {
+        response.status(400).json({
+            error: { message: "Fotografija je poškodovana ali ima preveč slikovnih pik" },
+        });
+        return;
+    }
+
     if (result === "event_not_found") {
         sendEventNotFound(response);
         return;

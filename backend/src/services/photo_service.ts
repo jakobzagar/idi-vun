@@ -1,5 +1,6 @@
 import { Prisma, Role } from "../generated/prisma/client.js";
 import { detectImageExtension } from "../lib/image_type.js";
+import { removePhotoMetadata } from "../lib/photo_processing.js";
 import { deletePhotoFiles, savePhotoFile } from "../lib/photo_storage.js";
 import { prisma } from "../lib/prisma.js";
 import type { ListPhotosQuery } from "../schemas/photo_schema.js";
@@ -72,7 +73,12 @@ export async function createPhoto({ userId, eventId, data, caption }: NewPhoto) 
         return "event_not_found";
     }
 
-    const imageUrl = await savePhotoFile(data, extension);
+    const cleanData = await removePhotoMetadata(data, extension);
+    if (!cleanData) {
+        return "invalid_image";
+    }
+
+    const imageUrl = await savePhotoFile(cleanData, extension);
     try {
         const photo = await prisma.photo.create({
             data: { userId, eventId, imageUrl, caption },
