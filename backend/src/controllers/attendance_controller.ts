@@ -9,6 +9,7 @@ import {
     listAttendees,
     setAttendance,
 } from "../services/attendance_service.js";
+import { sendUnauthorized } from "./error_responses.js";
 import { sendEventNotFound } from "./event_controller.js";
 
 export async function putAttendance(
@@ -82,8 +83,4 @@ function sendChangeProblem(response: Response, problem: Exclude<AttendanceChange
     response.status(409).json({
         error: { message: "Udeležbe na preteklem dogodku ni mogoče spreminjati" },
     });
-}
-
-function sendUnauthorized(response: Response) {
-    response.status(401).json({ error: { message: "Prijava je potrebna" } });
 }

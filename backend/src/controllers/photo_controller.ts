@@ -12,6 +12,7 @@ import {
     listEventPhotos,
     ratePhoto,
 } from "../services/photo_service.js";
+import { sendForbidden, sendUnauthorized } from "./error_responses.js";
 import { sendEventNotFound } from "./event_controller.js";
 
 export async function getEventPhotos(
@@ -109,15 +110,11 @@ export async function removePhoto(request: Request<PhotoIdParams>, response: Res
     }
 
     if (result === "forbidden") {
-        response.status(403).json({ error: { message: "Za to dejanje nimaš pravic" } });
+        sendForbidden(response);
         return;
     }
 
     response.status(204).end();
-}
-
-function sendUnauthorized(response: Response) {
-    response.status(401).json({ error: { message: "Prijava je potrebna" } });
 }
 
 export function sendPhotoNotFound(response: Response) {

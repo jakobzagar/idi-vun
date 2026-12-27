@@ -3,6 +3,7 @@ import type { CommentIdParams, CreateCommentInput } from "../schemas/comment_sch
 import type { PaginationQuery } from "../schemas/pagination_schema.js";
 import type { PhotoIdParams } from "../schemas/photo_schema.js";
 import { createComment, deleteComment, listComments } from "../services/comment_service.js";
+import { sendForbidden, sendUnauthorized } from "./error_responses.js";
 import { sendPhotoNotFound } from "./photo_controller.js";
 
 export async function getComments(
@@ -52,13 +53,9 @@ export async function removeComment(request: Request<CommentIdParams>, response:
     }
 
     if (result === "forbidden") {
-        response.status(403).json({ error: { message: "Za to dejanje nimaš pravic" } });
+        sendForbidden(response);
         return;
     }
 
     response.status(204).end();
-}
-
-function sendUnauthorized(response: Response) {
-    response.status(401).json({ error: { message: "Prijava je potrebna" } });
 }

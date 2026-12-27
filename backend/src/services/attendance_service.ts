@@ -7,6 +7,7 @@ import {
     createPeriodOrder,
     EVENT_LIST_SELECT,
     flattenCategories,
+    isEventPast,
 } from "./event_service.js";
 
 export type AttendanceChange = "saved" | "event_not_found" | "event_past";
@@ -50,8 +51,7 @@ async function findChangeProblem(eventId: string) {
         return "event_not_found";
     }
 
-    // enako pravilo kot pri seznamu dogodkov: brez podanega konca šteje začetek
-    return (event.endAt ?? event.startAt) < new Date() ? "event_past" : null;
+    return isEventPast(event) ? "event_past" : null;
 }
 
 // Vrne null, če dogodek ne obstaja.
