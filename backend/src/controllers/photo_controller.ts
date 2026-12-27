@@ -1,6 +1,73 @@
 import type { Request, Response } from "express";
-import type { PhotoIdParams, RatePhotoInput } from "../schemas/photo_schema.js";
-import { deletePhoto, ratePhoto } from "../services/photo_service.js";
+import type { EventIdParams } from "../schemas/event_schema.js";
+import type {
+    CreatePhotoInput,
+    ListPhotosQuery,
+    PhotoIdParams,
+    RatePhotoInput,
+} from "../schemas/photo_schema.js";
+import {
+    createPhoto,
+    deletePhoto,
+    listEventPhotos,
+    ratePhoto,
+} from "../services/photo_service.js";
+import { sendEventNotFound } from "./event_controller.js";
+
+export async function getEventPhotos(
+    request: Request<EventIdParams, unknown, unknown, ListPhotosQuery>,
+    response: Response,
+) {
+    const photos = await listEventPhotos(request.params.id, request.query);
+
+    if (!photos) {
+        sendEventNotFound(response);
+        return;
+    }
+
+    response.json(photos);
+}
+
+export async function postEventPhoto(
+    request: Request<EventIdParams, unknown, CreatePhotoInput>,
+    response: Response,
+) {
+    if (!request.userId) {
+        sendUnauthorized(response);
+        return;
+    }
+
+    if (!request.file) {
+        response.status(400).json({
+            error: {
+                message: "Neveljavni vhodni podatki",
+                fields: [{ location: "body", field: "image", message: "Fotografija manjka" }],
+            },
+        });
+        return;
+    }
+
+    const result = await createPhoto({
+        userId: request.userId,
+        eventId: request.params.id,
+        data: request.file.buffer,
+        caption: request.body.caption ?? null,
+    });
+
+    if (result === "unsupported_type") {
+        response.status(415).json({
+            error: { message: "Dovoljene so samo slike JPEG, PNG in WebP" },
+        });
+        return;
+    }
+
+    if (result === "event_not_found") {
+        sendEventNotFound(response);
+        return;
+    }
+
+    response.status(201).json(result);
+}
 
 export async function putPhotoRating(
     request: Request<PhotoIdParams, unknown, RatePhotoInput>,
