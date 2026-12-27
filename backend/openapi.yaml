@@ -339,6 +339,126 @@ paths:
                         application/json:
                             schema:
                                 $ref: "#/components/schemas/Error"
+    /api/events/{id}:
+        patch:
+            tags: [Events]
+            summary: Urejanje dogodka
+            description: Spremeni samo poslana polja. Dogodek lahko ureja njegov avtor ali admin.
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id dogodka
+                  schema:
+                      type: string
+                      format: uuid
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/UpdateEventRequest"
+                        example:
+                            title: Koncert na Lentu
+                            endAt: "2027-06-25T22:00:00+02:00"
+            responses:
+                "200":
+                    description: Dogodek je spremenjen
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Event"
+                "400":
+                    description: Neveljaven id ali podatki, konec pred začetkom, neznana kategorija ali neveljaven JSON
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "403":
+                    description: Prijavljen uporabnik ni avtor dogodka ali admin
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Za to dejanje nimaš pravic
+                "404":
+                    description: Dogodek ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Dogodek ne obstaja
+        delete:
+            tags: [Events]
+            summary: Brisanje dogodka
+            description: Izbriše dogodek skupaj s fotografijami, ocenami in udeležbami. Izbriše ga lahko njegov avtor ali admin.
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id dogodka
+                  schema:
+                      type: string
+                      format: uuid
+            responses:
+                "204":
+                    description: Dogodek je izbrisan
+                "400":
+                    description: Neveljaven id
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "403":
+                    description: Prijavljen uporabnik ni avtor dogodka ali admin
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Za to dejanje nimaš pravic
+                "404":
+                    description: Dogodek ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Dogodek ne obstaja
 components:
     responses:
         TooManyRequests:
@@ -507,6 +627,129 @@ components:
                                 type: string
                             slug:
                                 type: string
+        Event:
+            type: object
+            required: [id, title, description, startAt, endAt, createdAt, updatedAt, location, categories, creator]
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                title:
+                    type: string
+                description:
+                    type: string
+                    nullable: true
+                startAt:
+                    type: string
+                    format: date-time
+                endAt:
+                    type: string
+                    format: date-time
+                    nullable: true
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+                location:
+                    type: object
+                    nullable: true
+                    required: [id, name, address, city, latitude, longitude]
+                    properties:
+                        id:
+                            type: string
+                            format: uuid
+                        name:
+                            type: string
+                        address:
+                            type: string
+                            nullable: true
+                        city:
+                            type: string
+                        latitude:
+                            type: number
+                            nullable: true
+                        longitude:
+                            type: number
+                            nullable: true
+                categories:
+                    type: array
+                    items:
+                        type: object
+                        required: [id, name, slug]
+                        properties:
+                            id:
+                                type: string
+                                format: uuid
+                            name:
+                                type: string
+                            slug:
+                                type: string
+                creator:
+                    type: object
+                    nullable: true
+                    description: Vrednost je null, če je bil račun avtorja izbrisan
+                    required: [id, username]
+                    properties:
+                        id:
+                            type: string
+                            format: uuid
+                        username:
+                            type: string
+        UpdateEventRequest:
+            type: object
+            minProperties: 1
+            properties:
+                title:
+                    type: string
+                    minLength: 1
+                    maxLength: 200
+                description:
+                    type: string
+                    nullable: true
+                    maxLength: 5000
+                startAt:
+                    type: string
+                    format: date-time
+                endAt:
+                    type: string
+                    format: date-time
+                    nullable: true
+                    description: Ne sme biti pred začetkom.
+                categoryIds:
+                    type: array
+                    maxItems: 20
+                    description: Zamenja vse dosedanje kategorije.
+                    items:
+                        type: string
+                        format: uuid
+                location:
+                    type: object
+                    nullable: true
+                    description: Zamenja celotno dosedanjo lokacijo; null jo odstrani. Podani morata biti obe koordinati ali nobena.
+                    required: [name, city]
+                    properties:
+                        name:
+                            type: string
+                            maxLength: 200
+                        address:
+                            type: string
+                            nullable: true
+                            maxLength: 200
+                        city:
+                            type: string
+                            maxLength: 200
+                        latitude:
+                            type: number
+                            nullable: true
+                            minimum: -90
+                            maximum: 90
+                        longitude:
+                            type: number
+                            nullable: true
+                            minimum: -180
+                            maximum: 180
         Error:
             type: object
             required: [error]
