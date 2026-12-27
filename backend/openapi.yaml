@@ -11,6 +11,8 @@ tags:
       description: Upravljanje uporabnikov
     - name: Events
       description: Dogodki
+    - name: Photos
+      description: Fotografije dogodkov
     - name: Categories
       description: Kategorije dogodkov
 paths:
@@ -893,6 +895,115 @@ paths:
                             example:
                                 error:
                                     message: Dogodek ne obstaja
+    /api/photos/{id}:
+        delete:
+            tags: [Photos]
+            summary: Brisanje fotografije
+            description: Izbriše fotografijo skupaj s komentarji, ocenami in datoteko. To lahko naredi uporabnik, ki jo je naložil, ali admin.
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id fotografije
+                  schema:
+                      type: string
+                      format: uuid
+            responses:
+                "204":
+                    description: Fotografija je izbrisana; tudi če datoteke na disku ni bilo več
+                "400":
+                    description: Neveljaven id
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "403":
+                    description: Prijavljen uporabnik fotografije ni naložil in ni admin
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Za to dejanje nimaš pravic
+                "404":
+                    description: Fotografija ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Fotografija ne obstaja
+    /api/photos/{id}/rating:
+        put:
+            tags: [Photos]
+            summary: Ocenjevanje fotografije
+            description: Shrani oceno prijavljenega uporabnika. Obstoječa ocena se zamenja.
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id fotografije
+                  schema:
+                      type: string
+                      format: uuid
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: "#/components/schemas/PhotoRating"
+            responses:
+                "200":
+                    description: Ocena je shranjena
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/PhotoRating"
+                "400":
+                    description: Neveljaven id, neveljavna ocena ali neveljaven JSON
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "404":
+                    description: Fotografija ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Fotografija ne obstaja
     /api/categories:
         get:
             tags: [Categories]
@@ -1351,6 +1462,15 @@ components:
                             nullable: true
                             minimum: -180
                             maximum: 180
+        PhotoRating:
+            type: object
+            required: [score]
+            properties:
+                score:
+                    type: integer
+                    minimum: 1
+                    maximum: 5
+                    example: 4
         Error:
             type: object
             required: [error]
