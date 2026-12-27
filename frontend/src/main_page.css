@@ -1,0 +1,893 @@
+.main-page {
+    --primary: #9028e1;
+    --purple-light: #d29ef4;
+    --background: #09090b;
+    --panel: #111114;
+    --border: #29292f;
+
+    min-height: 100vh;
+    background: var(--background);
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+}
+
+.main-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 6%;
+    border-bottom: 1px solid var(--border);
+    background: #101012;
+}
+
+.main-logo {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    text-decoration: none;
+    color: white;
+}
+
+.main-logo span {
+    color: var(--purple-light);
+}
+
+.main-navigation {
+    display: flex;
+    gap: 35px;
+}
+
+.main-navigation a {
+    color: #b6b6bf;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s;
+}
+
+.main-navigation a:hover,
+.main-navigation .active {
+    color: var(--purple-light);
+}
+
+.login-button {
+    padding: 11px 24px;
+    border-radius: 9px;
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.login-button:hover {
+    background: #ab57e9;
+}
+
+.main-content {
+    max-width: 1600px;
+    margin: auto;
+    padding: 45px 5%;
+}
+
+.main-intro {
+    margin-bottom: 30px;
+}
+
+.main-intro h1 {
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 800;
+    letter-spacing: -1.6px;
+    margin-bottom: 12px;
+}
+
+.main-intro h1 span {
+    color: var(--purple-light);
+}
+
+.main-intro p {
+    color: #aaaab5;
+    font-size: 16px;
+}
+
+.event-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.event-search {
+    width: 100%;
+    padding: 17px 20px;
+    background: #151518;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    color: white;
+    transition: border-color 0.2s;
+}
+
+.event-search:focus {
+    border-color: #ab57e9;
+}
+
+.event-search::placeholder {
+    color: #9999a4;
+}
+
+.category-list {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.category-button {
+    padding: 10px 20px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #151518;
+    color: #c9c9d1;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.category-button:hover {
+    border-color: var(--primary);
+}
+
+.category-button.selected {
+    background: #9028e125;
+    border-color: var(--primary);
+    color: var(--purple-light);
+}
+
+.main-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+    gap: 24px;
+}
+
+.map-panel,
+.events-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 15px 40px #00000030;
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.panel-heading h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.panel-heading p {
+    font-size: 14px;
+    color: #a4a4b0;
+}
+
+.event-count {
+    color: var(--purple-light);
+    background: #9028e118;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.map-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 350px;
+    border: 1px solid #25252c;
+    border-radius: 14px;
+    overflow: hidden;
+    background: radial-gradient(
+        ellipse at center,
+        #20152b,
+        #0d0d11 75%
+    );
+}
+
+.slovenia-map {
+    width: 100%;
+    display: block;
+}
+
+.country-outline {
+    fill: #2a1c39;
+    stroke: #b766f1;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 0 7px #9028e185);
+}
+
+.map-marker {
+    cursor: pointer;
+}
+
+.marker-shadow {
+    fill: #9028e140;
+}
+
+.marker-point {
+    fill: #d29ef4;
+    stroke: white;
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+    transition: fill 0.2s;
+}
+
+.map-marker:hover .marker-point {
+    fill: white;
+}
+
+.marker-label {
+    fill: white;
+    text-anchor: middle;
+    font-weight: 600;
+    paint-order: stroke;
+    stroke: #111114;
+    stroke-width: 2px;
+}
+
+.map-controls {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.map-controls button {
+    width: 36px;
+    height: 36px;
+    background: #1c1c22;
+    border: 1px solid #383841;
+    border-radius: 8px;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.map-controls button:hover {
+    background: var(--primary);
+}
+
+.map-attribution {
+    position: absolute;
+    bottom: 8px;
+    right: 12px;
+    font-size: 10px;
+    color: #aaaab5;
+}
+
+.map-legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    font-size: 13px;
+    color: #b3b3bd;
+}
+
+.map-legend span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ab57e9;
+    box-shadow: 0 0 10px #9028e1;
+}
+
+.event-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 560px;
+    overflow-y: auto;
+}
+
+.event-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px;
+    text-align: left;
+    background: #19191d;
+    border: 1px solid #29292f;
+    border-radius: 12px;
+    color: white;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.event-card:hover {
+    border-color: #9028e1;
+    background: #22192c;
+}
+
+.event-card img {
+    width: 95px;
+    height: 112px;
+    object-fit: cover;
+    border-radius: 9px;
+}
+
+.event-information {
+    flex: 1;
+    min-width: 0;
+}
+
+.event-category {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    background: #9028e125;
+    color: var(--purple-light);
+    padding: 4px 9px;
+    border-radius: 5px;
+    margin-bottom: 7px;
+}
+
+.event-information h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.event-information p {
+    font-size: 12px;
+    line-height: 1.6;
+    color: #b5b5c0;
+}
+
+.event-arrow {
+    color: var(--purple-light);
+    font-size: 28px;
+}
+
+.empty-events {
+    text-align: center;
+    color: #aaaab5;
+    padding: 30px 0;
+}
+
+.main-footer {
+    padding-top: 35px;
+    text-align: center;
+    color: #92929e;
+    font-size: 13px;
+}
+
+.event-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #000000b5;
+    backdrop-filter: blur(7px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.event-modal {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #19191e;
+    border: 1px solid #383841;
+    border-radius: 20px;
+    box-shadow: 0 20px 80px #00000080;
+    animation: modal-enter 0.25s ease;
+}
+
+.event-modal > img {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+}
+
+.close-modal {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: #111111cc;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.modal-content {
+    padding: 25px;
+}
+
+.modal-content h2 {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.modal-content p {
+    color: #c5c5ce;
+    line-height: 1.8;
+}
+
+.event-description {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid #383841;
+}
+
+@keyframes modal-enter {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 1000px) {
+    .main-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .main-header {
+        padding: 15px 5%;
+    }
+
+    .main-navigation {
+        display: none;
+    }
+
+    .main-content {
+        padding: 30px 4%;
+    }
+
+    .map-panel,
+    .events-panel {
+        padding: 16px;
+    }
+
+    .map-container {
+        min-height: 250px;
+    }
+
+    .panel-heading h2 {
+        font-size: 17px;
+    }
+
+    .event-card img {
+        width: 75px;
+        height: 100px;
+    }
+}
+/* Nova postavitev glavne strani */
+
+.main-content {
+    width: 94%;
+    max-width: 1680px;
+    padding: 32px 0;
+    margin: 0 auto;
+}
+
+.main-intro {
+    margin-bottom: 24px;
+}
+
+.event-filters {
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.main-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 24px;
+    align-items: stretch;
+}
+
+.map-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.map-container {
+    flex: 1;
+    min-height: 400px;
+}
+
+.slovenia-map {
+    width: 100%;
+    max-height: 580px;
+}
+
+/* Dogodke razporedimo v dve koloni. */
+
+.event-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    max-height: none;
+    overflow: visible;
+}
+
+.event-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+    border-radius: 14px;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.event-card:hover {
+    transform: translateY(-4px);
+}
+
+.event-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 0;
+}
+
+.event-information {
+    padding: 16px;
+}
+
+.event-information h3 {
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.event-information p {
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.event-arrow {
+    position: absolute;
+    bottom: 12px;
+    right: 16px;
+}
+
+@media (max-width: 1000px) {
+    .main-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .map-container {
+        min-height: 300px;
+    }
+}
+
+@media (max-width: 480px) {
+    .event-list {
+        grid-template-columns: 1fr;
+    }
+
+    .event-card img {
+        height: 190px;
+    }
+
+    .map-container {
+        min-height: 250px;
+    }
+}
+/* Navigacija in napredni filtri. */
+
+.main-page .main-navigation {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.main-navigation button {
+    background: transparent;
+    border: 0;
+    color: #b6b6bf;
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+}
+
+.main-navigation button:hover {
+    color: var(--purple-light);
+}
+
+.main-page .main-content {
+    width: 94%;
+    max-width: 1680px;
+    padding: 32px 0;
+    margin: 0 auto;
+}
+
+.advanced-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.advanced-filters label {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 155px;
+    color: #c9c9d1;
+    font-size: 13px;
+}
+
+.advanced-filters select,
+.advanced-filters input {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    background: #151518;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: white;
+    color-scheme: dark;
+    font-size: 14px;
+}
+
+.advanced-filters .category-button,
+.reset-filters {
+    min-height: 42px;
+}
+
+.reset-filters {
+    padding: 9px 12px;
+    background: transparent;
+    color: #d29ef4;
+    cursor: pointer;
+    border: 0;
+}
+
+.main-page .main-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 24px;
+}
+
+.main-page .map-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.main-page .map-container {
+    flex: 1;
+    min-height: 400px;
+}
+
+.main-page .slovenia-map {
+    width: 100%;
+    max-height: 580px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.main-page .slovenia-map:active {
+    cursor: grabbing;
+}
+
+.map-marker.highlighted .marker-point {
+    fill: white;
+    stroke: #d29ef4;
+    stroke-width: 3;
+}
+
+.map-marker.highlighted .marker-shadow {
+    fill: #ab57e980;
+}
+
+/* Kartice dogodkov in priljubljeni. */
+
+.main-page .event-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    max-height: none;
+    overflow: visible;
+}
+
+.main-page .event-card {
+    display: block;
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 14px;
+    cursor: default;
+}
+
+.event-card-content {
+    width: 100%;
+    display: block;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+}
+
+.main-page .event-card img {
+    width: 100%;
+    height: 150px;
+    display: block;
+    object-fit: cover;
+    border-radius: 0;
+}
+
+.main-page .event-information {
+    padding: 15px;
+}
+
+.main-page .event-information h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.main-page .event-information p {
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.favorite-button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    background: #111114d9;
+    color: white;
+    border: 1px solid #ffffff30;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 23px;
+    line-height: 1;
+}
+
+.favorite-button:hover,
+.favorite-button.saved {
+    color: #d29ef4;
+}
+
+.main-page button:focus-visible,
+.main-page a:focus-visible,
+.main-page [role="button"]:focus-visible {
+    outline: 2px solid #d29ef4;
+    outline-offset: -2px;
+}
+
+/* Izpostavljeni dogodki in galerija. */
+
+.extra-section {
+    margin-top: 40px;
+    scroll-margin-top: 24px;
+}
+
+.extra-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.feature-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    color: white;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.feature-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-3px);
+}
+
+.feature-card img {
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    display: block;
+}
+
+.feature-card > div {
+    padding: 16px;
+}
+
+.feature-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.feature-card p {
+    color: #b5b5c0;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.photo-modal > img {
+    height: auto;
+    max-height: 65vh;
+    object-fit: contain;
+}
+
+@media (max-width: 1000px) {
+    .main-page .main-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .main-page .map-container {
+        min-height: 280px;
+    }
+}
+
+@media (max-width: 600px) {
+    .main-page .main-header {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .main-page .main-navigation {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        gap: 20px;
+    }
+
+    .main-page .login-button {
+        margin-left: auto;
+    }
+
+    .extra-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .feature-card img {
+        height: 190px;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-page .event-list {
+        grid-template-columns: 1fr;
+    }
+
+    .main-page .event-card img {
+        height: 190px;
+    }
+}
