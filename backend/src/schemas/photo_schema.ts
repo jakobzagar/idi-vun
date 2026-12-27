@@ -1,9 +1,8 @@
 import { z } from "zod";
 import { paginationSchema } from "./pagination_schema.js";
+import { scoreSchema } from "./score_schema.js";
 import { textSchema } from "./text_schema.js";
 
-const MIN_SCORE = 1;
-const MAX_SCORE = 5;
 const MAX_CAPTION_LENGTH = 500;
 
 export const photoIdParamsSchema = z.object({
@@ -29,7 +28,7 @@ export const listPhotosSchema = paginationSchema.extend({
 export type ListPhotosQuery = z.output<typeof listPhotosSchema>;
 
 export const ratePhotoSchema = z.object({
-    score: z.number().int().min(MIN_SCORE).max(MAX_SCORE),
+    score: scoreSchema,
 });
 
 export type RatePhotoInput = z.output<typeof ratePhotoSchema>;

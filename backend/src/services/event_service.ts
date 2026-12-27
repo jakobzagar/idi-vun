@@ -100,6 +100,11 @@ export function createPeriodFilter(past: boolean, now: Date): Prisma.EventWhereI
     return { OR: [{ endAt: boundary }, { endAt: null, startAt: boundary }] };
 }
 
+// Enako pravilo kot createPeriodFilter, za že prebran dogodek.
+export function isEventPast({ startAt, endAt }: { startAt: Date; endAt: Date | null }) {
+    return (endAt ?? startAt) < new Date();
+}
+
 // Najprej najbližji: pri preteklih je to zadnji. Id določi vrstni red ob enakem začetku.
 export function createPeriodOrder(past: boolean): Prisma.EventOrderByWithRelationInput[] {
     return [{ startAt: past ? "desc" : "asc" }, { id: "asc" }];
