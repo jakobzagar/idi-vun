@@ -8,15 +8,22 @@ const BCRYPT_COST = 12;
 // nadomestni hash, da prijava z neobstoječim emailom traja enako dolgo
 const DUMMY_PASSWORD_HASH = await bcrypt.hash("dummy-password", BCRYPT_COST);
 
+// hash gesla ne sme zapustiti servisa
+const PUBLIC_USER_SELECT = {
+    id: true,
+    email: true,
+    username: true,
+    createdAt: true,
+} satisfies Prisma.UserSelect;
+
 // Vrne null, če email ali uporabniško ime že obstaja.
 export async function registerUser({ email, username, password }: RegisterInput) {
     const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
 
     try {
         return await prisma.user.create({
-            data: { email, username, passwordHash },
-            // hash gesla ne sme zapustiti servisa
-            select: { id: true, email: true, username: true, createdAt: true },
+          data: { email, username, passwordHash },
+          select: PUBLIC_USER_SELECT,
         });
     } catch (error) {
         // P2002: kršena omejitev unikatnosti
@@ -30,8 +37,8 @@ export async function registerUser({ email, username, password }: RegisterInput)
 // Vrne null, če email ne obstaja ali je geslo napačno.
 export async function loginUser({ email, password }: LoginInput) {
     const user = await prisma.user.findUnique({
-        where: { email },
-        select: { id: true, email: true, username: true, createdAt: true, passwordHash: true },
+      where: { email },
+      select: { ...PUBLIC_USER_SELECT, passwordHash: true },
     });
 
     const isPasswordValid = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
@@ -49,4 +56,10 @@ export async function loginUser({ email, password }: LoginInput) {
             createdAt: user.createdAt,
         },
     };
+}
+
+
+// Vrne null, če račun ne obstaja več.
+export async function getUserById(id: string) {
+    return prisma.user.findUnique({ where: { id }, select: PUBLIC_USER_SELECT });
 }

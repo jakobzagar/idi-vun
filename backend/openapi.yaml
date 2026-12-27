@@ -120,6 +120,29 @@ paths:
                             example:
                                 error:
                                     message: Napačen email ali geslo
+    /api/auth/me:
+        get:
+            tags: [Auth]
+            summary: Podatki prijavljenega uporabnika
+            description: Zahteva access token v glavi Authorization.
+            security:
+                - bearerAuth: []
+            responses:
+                "200":
+                    description: Podatki uporabnika
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/User"
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
 components:
     securitySchemes:
         bearerAuth:
