@@ -3,6 +3,7 @@ import express from "express";
 import { attendanceRoutes } from "./routes/attendance_routes.js";
 import { authRoutes } from "./routes/auth_routes.js";
 import { categoryRoutes } from "./routes/category_routes.js";
+import { commentRoutes } from "./routes/comment_routes.js";
 import { eventRoutes } from "./routes/event_routes.js";
 import { healthRoutes } from "./routes/health_routes.js";
 import { photoRoutes } from "./routes/photo_routes.js";
@@ -24,6 +25,7 @@ app.use("/api", userRoutes);
 app.use("/api", eventRoutes);
 app.use("/api", attendanceRoutes);
 app.use("/api", photoRoutes);
+app.use("/api", commentRoutes);
 app.use("/api", categoryRoutes);
 app.use("/api", docsRoutes);
 
