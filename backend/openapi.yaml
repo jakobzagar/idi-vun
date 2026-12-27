@@ -895,6 +895,174 @@ paths:
                             example:
                                 error:
                                     message: Dogodek ne obstaja
+    /api/events/{id}/photos:
+        get:
+            tags: [Photos]
+            summary: Fotografije dogodka po straneh
+            description: Prijava ni potrebna. Datoteka je dostopna na naslovu iz polja imageUrl.
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id dogodka
+                  schema:
+                      type: string
+                      format: uuid
+                - name: sort
+                  in: query
+                  description: newest razvrsti po datumu, rating po povprečni oceni; neocenjene so na koncu
+                  schema:
+                      type: string
+                      enum: [newest, rating]
+                      default: newest
+                - name: page
+                  in: query
+                  schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 1000000
+                      default: 1
+                - name: limit
+                  in: query
+                  description: Število fotografij na stran
+                  schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 50
+                      default: 10
+            responses:
+                "200":
+                    description: Fotografije dogodka; prazen seznam, če jih ni
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/PhotoList"
+                "400":
+                    description: Neveljaven id ali parametri
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "404":
+                    description: Dogodek ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Dogodek ne obstaja
+        post:
+            tags: [Photos]
+            summary: Nalaganje fotografije
+            description: Naloži eno fotografijo JPEG, PNG ali WebP do 5 MB. Tip se preveri po vsebini, ime datoteke določi strežnik. Metapodatki (EXIF, tudi lokacija) se odstranijo.
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  description: Id dogodka
+                  schema:
+                      type: string
+                      format: uuid
+            requestBody:
+                required: true
+                content:
+                    multipart/form-data:
+                        schema:
+                            type: object
+                            required: [image]
+                            properties:
+                                image:
+                                    type: string
+                                    format: binary
+                                caption:
+                                    type: string
+                                    maxLength: 500
+                                    description: Neobvezen opis
+            responses:
+                "201":
+                    description: Fotografija je naložena
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Photo"
+                "400":
+                    description: Neveljaven id, neveljaven obrazec, manjkajoča ali poškodovana fotografija, več kot 50 milijonov slikovnih pik ali predolg opis
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "404":
+                    description: Dogodek ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Dogodek ne obstaja
+                "413":
+                    description: Fotografija je večja od 5 MB
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Fotografija je lahko velika največ 5 MB
+                "415":
+                    description: Datoteka ni slika JPEG, PNG ali WebP
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: "Dovoljene so samo slike JPEG, PNG in WebP"
+    /api/uploads/{fileName}:
+        get:
+            tags: [Photos]
+            summary: Datoteka fotografije
+            description: Naslov je v polju imageUrl. Prijava ni potrebna.
+            parameters:
+                - name: fileName
+                  in: path
+                  required: true
+                  schema:
+                      type: string
+            responses:
+                "200":
+                    description: Vsebina slike
+                    content:
+                        image/jpeg: {}
+                        image/png: {}
+                        image/webp: {}
+                "404":
+                    description: Datoteka ne obstaja
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Pot ne obstaja
     /api/photos/{id}:
         delete:
             tags: [Photos]
@@ -1623,6 +1791,60 @@ components:
                             nullable: true
                             minimum: -180
                             maximum: 180
+        PhotoList:
+            type: object
+            required: [photos, page, limit, total]
+            properties:
+                photos:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/Photo"
+                page:
+                    type: integer
+                    example: 1
+                limit:
+                    type: integer
+                    example: 10
+                total:
+                    type: integer
+                    description: Število vseh fotografij dogodka
+                    example: 1
+        Photo:
+            type: object
+            required: [id, imageUrl, caption, createdAt, user, averageRating, ratingCount]
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                imageUrl:
+                    type: string
+                    example: /api/uploads/7f9c2ba4-e88f-427d-b0a1-3c5d6e7f8a9b.jpg
+                caption:
+                    type: string
+                    nullable: true
+                    example: Pogled na oder
+                createdAt:
+                    type: string
+                    format: date-time
+                user:
+                    type: object
+                    description: Uporabnik, ki je naložil fotografijo
+                    required: [id, username]
+                    properties:
+                        id:
+                            type: string
+                            format: uuid
+                        username:
+                            type: string
+                            example: janez
+                averageRating:
+                    type: number
+                    nullable: true
+                    description: null, če fotografija še nima ocen
+                    example: 4.5
+                ratingCount:
+                    type: integer
+                    example: 2
         PhotoRating:
             type: object
             required: [score]
