@@ -99,6 +99,6 @@ function sendInvalidField(
     });
 }
 
-function sendEventNotFound(response: Response) {
+export function sendEventNotFound(response: Response) {
     response.status(404).json({ error: { message: "Dogodek ne obstaja" } });
 }

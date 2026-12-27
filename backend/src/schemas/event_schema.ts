@@ -1,12 +1,8 @@
 import { z } from "zod";
+import { paginationSchema } from "./pagination_schema.js";
 
 const MAX_LATITUDE = 90;
 const MAX_LONGITUDE = 180;
-
-const DEFAULT_LIMIT = 10;
-const MAX_LIMIT = 50;
-// brez omejitve bi preveliko število povzročilo napako v bazi
-const MAX_PAGE = 1_000_000;
 
 const MAX_LOCATION_TEXT_LENGTH = 200;
 const MAX_SLUG_LENGTH = 200;
@@ -30,15 +26,20 @@ const dateSchema = z.iso
     .date({ abort: true })
     .refine((value) => isYearAllowed(Number(value.slice(0, 4))), YEAR_MESSAGE);
 
-export const listEventsSchema = z
-    .object({
-        page: z.coerce.number().int().min(1).max(MAX_PAGE).default(1),
-        limit: z.coerce.number().int().min(1).max(MAX_LIMIT).default(DEFAULT_LIMIT),
-        // z.coerce.boolean bi tudi niz "false" pretvoril v true
-        past: z
-            .enum(["true", "false"])
-            .default("false")
-            .transform((value) => value === "true"),
+const periodSchema = z.object({
+    // z.coerce.boolean bi tudi niz "false" pretvoril v true
+    past: z
+        .enum(["true", "false"])
+        .default("false")
+        .transform((value) => value === "true"),
+});
+
+export type PeriodQuery = z.output<typeof periodSchema>;
+
+export const listMyEventsSchema = paginationSchema.extend(periodSchema.shape);
+
+export const listEventsSchema = listMyEventsSchema
+    .extend({
         city: locationTextSchema.optional(),
         from: dateSchema.optional(),
         to: dateSchema.optional(),
