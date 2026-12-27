@@ -9,7 +9,7 @@
 Projekt ima pripravljeno osnovno razvojno okolje:
 
 - Frontend: React 19, TypeScript, Vite 8 in Tailwind CSS 4; stran za prijavo in registracijo.
-- Backend: Node.js, TypeScript in Express 5; registracija, prijava, vloge uporabnikov, seznam kategorij ter pregled, ustvarjanje, urejanje in brisanje dogodkov. Endpointi so opisani v `backend/openapi.yaml`.
+- Backend: Node.js, TypeScript in Express 5; registracija, prijava, vloge uporabnikov, seznam kategorij, dogodki za zemljevid ter pregled, ustvarjanje, urejanje in brisanje dogodkov. Endpointi so opisani v `backend/openapi.yaml`.
 - Podatkovna baza: PostgreSQL s Prisma shemo in migracijami.
 - npm workspaces s skupnim korenskim `package-lock.json`.
 - Preverjanje tipov, ESLint in produkcijska gradnja za obe aplikaciji.
