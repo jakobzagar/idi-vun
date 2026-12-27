@@ -3,6 +3,7 @@ import type {
     CreateEventInput,
     EventIdParams,
     ListEventsQuery,
+    MapEventsQuery,
     UpdateEventInput,
 } from "../schemas/event_schema.js";
 import {
@@ -10,6 +11,7 @@ import {
     deleteEvent,
     getEventDetails,
     listEvents,
+    listMapEvents,
     updateEvent,
 } from "../services/event_service.js";
 
@@ -18,6 +20,13 @@ export async function getEvents(
     response: Response,
 ) {
     response.json(await listEvents(request.query));
+}
+
+export async function getMapEvents(
+    request: Request<Request["params"], unknown, unknown, MapEventsQuery>,
+    response: Response,
+) {
+    response.json({ events: await listMapEvents(request.query) });
 }
 
 export async function getEvent(request: Request<EventIdParams>, response: Response) {

@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
     getEvent,
     getEvents,
+    getMapEvents,
     patchEvent,
     postEvent,
     removeEvent,
@@ -15,12 +16,15 @@ import {
     createEventSchema,
     eventIdParamsSchema,
     listEventsSchema,
+    mapEventsSchema,
     updateEventSchema,
 } from "../schemas/event_schema.js";
 
 export const eventRoutes = Router();
 
 eventRoutes.get("/events", validate({ query: listEventsSchema }), getEvents);
+// pred /events/:id, sicer bi Express "map" razumel kot id
+eventRoutes.get("/events/map", validate({ query: mapEventsSchema }), getMapEvents);
 eventRoutes.get("/events/:id", validate({ params: eventIdParamsSchema }), getEvent);
 eventRoutes.post(
     "/events",
