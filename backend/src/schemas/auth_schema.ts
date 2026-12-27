@@ -12,11 +12,13 @@ const newPasswordSchema = z
         `Geslo je predolgo (največ ${MAX_PASSWORD_BYTES} bajtov)`,
     );
 
+export const usernameSchema = z
+    .string()
+    .regex(/^[A-Za-z0-9_]{3,30}$/, "Dovoljenih je 3 do 30 znakov: črke, številke in podčrtaj");
+
 export const registerSchema = z.object({
     email: emailSchema,
-    username: z
-        .string()
-        .regex(/^[A-Za-z0-9_]{3,30}$/, "Dovoljenih je 3 do 30 znakov: črke, številke in podčrtaj"),
+    username: usernameSchema,
     password: newPasswordSchema,
 });
 
