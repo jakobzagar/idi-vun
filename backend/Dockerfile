@@ -1,29 +1,39 @@
-FROM node:24-bookworm-slim AS base
+FROM node:24-alpine AS base
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY backend/package.json backend/
 
-FROM base AS build
-RUN apt-get update && apt-get install -y --no-install-recommends openssl
-RUN npm ci --workspace=backend --no-audit --no-fund
+RUN mkdir backend/uploads && chown node:node backend/uploads
+ENV PORT=3000
+EXPOSE 3000
+HEALTHCHECK --timeout=5s --start-period=10s \
+    CMD wget -qO- "http://127.0.0.1:$PORT/api/health" || exit 1
+
+FROM base AS development
+ENV NODE_ENV=development
+RUN apk add --no-cache openssl
+RUN npm ci --workspace=backend && npm cache clean --force
+
 COPY prisma7.config.ts ./
-COPY prisma/schema.prisma prisma/
-RUN npm exec --offline -- prisma generate --config prisma7.config.ts --generator client
-COPY backend/tsconfig.json backend/
-COPY backend/src/ backend/src/
+COPY prisma/ prisma/
+RUN npx prisma generate --config prisma7.config.ts --generator client
+COPY --chown=node:node backend/ backend/
+
+USER node
+CMD ["npm", "run", "dev:backend"]
+
+FROM development AS build
+USER root
 RUN npm run build:backend
 
-FROM base AS runtime
-ENV NODE_ENV=production PORT=3000
-RUN npm ci --workspace=backend --omit=dev --no-audit --no-fund \
-    && npm cache clean --force \
-    && mkdir backend/uploads \
-    && chown node:node backend/uploads
-COPY --from=build /app/backend/dist/ backend/dist/
-COPY backend/openapi.yaml backend/
+FROM base AS production
+ENV NODE_ENV=production
+RUN npm pkg delete devDependencies --workspace=backend
+RUN npm ci --workspace=backend --omit=dev && npm cache clean --force
+
 WORKDIR /app/backend
+COPY --from=build /app/backend/dist ./dist
+COPY backend/openapi.yaml ./
+
 USER node
-EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD node -e "fetch('http://127.0.0.1:' + process.env.PORT + '/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 CMD ["node", "dist/server.js"]

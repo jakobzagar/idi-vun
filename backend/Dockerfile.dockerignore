@@ -9,3 +9,4 @@
 !backend/src/**
 backend/src/generated/**
 **/.env*
+!backend/eslint.config.js
