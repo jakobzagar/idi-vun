@@ -1,0 +1,11 @@
+**
+!package.json
+!package-lock.json
+!frontend/package.json
+!frontend/index.html
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/nginx.conf
+!frontend/public/**
+!frontend/src/**
+**/.env*
