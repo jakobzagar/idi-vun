@@ -1,0 +1,488 @@
+.settings-page {
+    --settings-primary: #9028e1;
+    --settings-accent: #d29ef4;
+    --settings-border: #29292f;
+
+    min-height: 100vh;
+    background: #09090b;
+    color: #f5f4f8;
+    font-family: Arial, sans-serif;
+    line-height: 1.55;
+}
+
+.settings-page * {
+    box-sizing: border-box;
+}
+
+.settings-page a {
+    text-decoration: none;
+}
+
+.settings-page button {
+    cursor: pointer;
+}
+
+.settings-page button,
+.settings-page input,
+.settings-page textarea {
+    font: inherit;
+}
+
+.settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 6%;
+    gap: 20px;
+    background: #101012;
+    border-bottom: 1px solid var(--settings-border);
+}
+
+.settings-logo {
+    color: white;
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+}
+
+.settings-logo span {
+    color: var(--settings-accent);
+}
+
+.settings-top-navigation {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.settings-top-navigation a {
+    color: #b5b5c0;
+    font-size: 14px;
+}
+
+.settings-top-navigation a.active,
+.settings-top-navigation a:hover {
+    color: var(--settings-accent);
+}
+
+.settings-account {
+    width: 39px;
+    height: 39px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 1px solid var(--settings-primary);
+}
+
+.settings-container {
+    width: 92%;
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 35px 0;
+}
+
+.settings-container h1 {
+    margin: 0 0 5px;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.settings-description {
+    color: #a7a5b0;
+    font-size: 14px;
+}
+
+.settings-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 28px;
+    margin-top: 30px;
+    align-items: start;
+}
+
+/* Navigacija med nastavitvami. */
+
+.settings-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.settings-menu {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 13px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: #aaa7b5;
+    text-align: left;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.settings-menu svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+}
+
+.settings-menu.active {
+    background: #24172f;
+    color: var(--settings-accent);
+    border-color: #54336d;
+}
+
+.settings-menu:hover {
+    color: var(--settings-accent);
+}
+
+.settings-panel {
+    min-width: 0;
+    padding: 28px;
+    background: #111114;
+    border: 1px solid var(--settings-border);
+    border-radius: 15px;
+}
+
+.settings-panel h2 {
+    margin: 0 0 6px;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+/* Profilna fotografija in obrazci. */
+
+.settings-photo-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 15px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--settings-border);
+}
+
+.settings-avatar {
+    width: 85px;
+    height: 85px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 50%;
+    outline: 1px solid #704198;
+    outline-offset: 3px;
+}
+
+.settings-photo-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.settings-photo-text strong {
+    display: block;
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.settings-photo-text p,
+.settings-field small {
+    color: #a7a5b0;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.settings-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+    margin: 24px 0;
+}
+
+.settings-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.settings-wide {
+    grid-column: 1 / -1;
+}
+
+.settings-field input,
+.settings-field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #36363d;
+    border-radius: 8px;
+    outline: none;
+    background: #19191d;
+    color: #f5f4f8;
+    font-weight: 400;
+}
+
+.settings-field input:focus,
+.settings-field textarea:focus {
+    border-color: #ab57e9;
+}
+
+.settings-field textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.settings-counter {
+    text-align: right;
+}
+
+.settings-primary,
+.settings-secondary {
+    display: inline-block;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    transition: background 0.2s;
+}
+
+.settings-primary {
+    background: var(--settings-primary);
+    border: 1px solid #a34ce9;
+    color: white;
+}
+
+.settings-primary:hover {
+    background: #ab57e9;
+}
+
+.settings-secondary {
+    background: #24182f;
+    border: 1px solid #6b428a;
+    color: var(--settings-accent);
+}
+
+.settings-secondary:hover {
+    background: #352044;
+}
+
+.settings-upload {
+    position: relative;
+    cursor: pointer;
+}
+
+.settings-upload input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.settings-cancel {
+    padding: 10px 15px;
+    background: transparent;
+    border: 0;
+    color: #b5b5c0;
+}
+
+.settings-cancel:hover {
+    color: white;
+}
+
+.settings-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding-top: 20px;
+    margin-top: 24px;
+    border-top: 1px solid var(--settings-border);
+}
+
+/* Nastavitve obvestil. */
+
+.settings-notifications {
+    margin-top: 12px;
+}
+
+.settings-notification {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--settings-border);
+    cursor: pointer;
+}
+
+.settings-notification:last-child {
+    border-bottom: 0;
+}
+
+.settings-notification strong {
+    display: block;
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+
+.settings-notification small {
+    display: block;
+    color: #a7a5b0;
+    font-size: 12px;
+}
+
+.settings-toggle {
+    position: relative;
+    width: 43px;
+    height: 25px;
+    flex-shrink: 0;
+}
+
+.settings-toggle input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.settings-track {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #38363f;
+    border-radius: 20px;
+    transition: background 0.2s;
+    pointer-events: none;
+}
+
+.settings-track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: white;
+    transition: transform 0.2s;
+}
+
+.settings-toggle input:checked + .settings-track {
+    background: var(--settings-primary);
+}
+
+.settings-toggle input:checked + .settings-track::after {
+    transform: translateX(18px);
+}
+
+.settings-status,
+.settings-error {
+    margin-top: 16px;
+    padding: 11px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.settings-status {
+    color: var(--settings-accent);
+    background: #9028e119;
+    border: 1px solid #54336d;
+}
+
+.settings-error {
+    color: #ffb4b4;
+    background: #401d252e;
+    border: 1px solid #7e3541;
+}
+
+.settings-page :is(a, button, input, textarea):focus-visible {
+    outline: 2px solid var(--settings-accent);
+    outline-offset: 3px;
+}
+
+.settings-toggle input:focus-visible + .settings-track,
+.settings-upload:focus-within {
+    outline: 2px solid var(--settings-accent);
+    outline-offset: 3px;
+}
+
+.settings-login-required {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 18px;
+}
+
+.settings-footer {
+    margin-top: 35px;
+    color: #92929e;
+    font-size: 12px;
+    text-align: center;
+}
+
+@media (max-width: 750px) {
+    .settings-layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .settings-sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+    }
+
+    .settings-menu {
+        width: auto;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 550px) {
+    .settings-header {
+        flex-wrap: wrap;
+        padding: 15px 4%;
+        gap: 15px;
+    }
+
+    .settings-top-navigation {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        gap: 20px;
+    }
+
+    .settings-panel {
+        padding: 17px;
+    }
+
+    .settings-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-photo-row {
+        flex-wrap: wrap;
+    }
+
+    .settings-avatar {
+        width: 65px;
+        height: 65px;
+    }
+
+    .settings-menu {
+        font-size: 12px;
+        padding: 9px;
+    }
+}
