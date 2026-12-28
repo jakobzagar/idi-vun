@@ -1,8 +1,17 @@
 import { Prisma, type Role } from "../generated/prisma/client.js";
-import { deletePhotoFiles } from "../lib/photo_storage.js";
+import { detectImageExtension } from "../lib/image_type.js";
+import { removePhotoMetadata } from "../lib/photo_processing.js";
+import { deletePhotoFiles, savePhotoFile } from "../lib/photo_storage.js";
 import { prisma } from "../lib/prisma.js";
 import type { UpdateProfileInput } from "../schemas/user_schema.js";
 import { PUBLIC_USER_SELECT } from "./auth_service.js";
+
+const USER_PROFILE_SELECT = {
+    id: true,
+    username: true,
+    avatarUrl: true,
+    createdAt: true,
+} satisfies Prisma.UserSelect;
 
 // Vrne null, če račun ne obstaja več.
 export async function getUserRole(id: string): Promise<Role | null> {
@@ -31,7 +40,7 @@ export async function updateUserRole(id: string, role: Role) {
 export async function getUserProfile(id: string) {
     return prisma.user.findUnique({
         where: { id },
-        select: { id: true, username: true, avatarUrl: true, createdAt: true },
+        select: USER_PROFILE_SELECT,
     });
 }
 
@@ -52,6 +61,53 @@ export async function updateUserProfile(id: string, { username }: UpdateProfileI
             if (error.code === "P2025") {
                 return "user_not_found";
             }
+        }
+        throw error;
+    }
+}
+
+// Shrani novo profilno sliko in izbriše datoteko prejšnje.
+export async function updateUserAvatar(id: string, data: Buffer) {
+    const extension = detectImageExtension(data);
+    if (!extension) {
+        return "unsupported_type";
+    }
+
+    const cleanData = await removePhotoMetadata(data, extension);
+    if (!cleanData) {
+        return "invalid_image";
+    }
+
+    const avatarUrl = await savePhotoFile(cleanData, extension);
+    try {
+        const { profile, previousAvatarUrl } = await prisma.$transaction(async (transaction) => {
+            // zaklep, da ob sočasnih nalaganjih vsako izbriše sliko, ki jo je res zamenjalo
+            await transaction.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${id}::uuid FOR UPDATE`;
+
+            const previous = await transaction.user.findUnique({
+                where: { id },
+                select: { avatarUrl: true },
+            });
+            const profile = await transaction.user.update({
+                where: { id },
+                data: { avatarUrl },
+                select: USER_PROFILE_SELECT,
+            });
+            return { profile, previousAvatarUrl: previous?.avatarUrl };
+        });
+
+        // šele po potrjeni transakciji, sicer bi ob napaki ostal zapis brez datoteke
+        if (previousAvatarUrl) {
+            await deletePhotoFiles([previousAvatarUrl]);
+        }
+        return profile;
+    } catch (error) {
+        // brez zapisa v bazi datoteke ne bi nihče več izbrisal
+        await deletePhotoFiles([avatarUrl]);
+
+        // P2025: račun je bil izbrisan med nalaganjem
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+            return "user_not_found";
         }
         throw error;
     }
