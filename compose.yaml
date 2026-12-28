@@ -16,6 +16,31 @@ services:
             retries: 10
             start_period: 5s
 
+    migrations:
+        build:
+            context: .
+            dockerfile: prisma/Dockerfile
+        environment:
+            DATABASE_URL: &database_url postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB}
+        depends_on:
+            database:
+                condition: service_healthy
+
+    backend:
+        profiles: [backend]
+        build:
+            context: .
+            dockerfile: backend/Dockerfile
+            target: development
+        env_file: backend/.env
+        environment:
+            DATABASE_URL: *database_url
+        ports:
+            - "127.0.0.1:3000:3000"
+        depends_on:
+            migrations:
+                condition: service_completed_successfully
+
 volumes:
     postgres_data:
         name: ${POSTGRES_VOLUME:-idi-vun-postgres-data}
