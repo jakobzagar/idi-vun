@@ -6,6 +6,7 @@ import { categoryRoutes } from "./routes/category_routes.js";
 import { commentRoutes } from "./routes/comment_routes.js";
 import { eventRoutes } from "./routes/event_routes.js";
 import { healthRoutes } from "./routes/health_routes.js";
+import { interestRoutes } from "./routes/interest_routes.js";
 import { photoRoutes } from "./routes/photo_routes.js";
 import { reviewRoutes } from "./routes/review_routes.js";
 import { userRoutes } from "./routes/user_routes.js";
@@ -22,6 +23,8 @@ app.use(express.json());
 app.use(cookieParser());
 app.use("/api",healthRoutes);
 app.use("/api", authRoutes);
+// pred userRoutes, sicer bi se similar obravnaval kot id v /users/:id
+app.use("/api", interestRoutes);
 app.use("/api", userRoutes);
 app.use("/api", eventRoutes);
 app.use("/api", attendanceRoutes);
