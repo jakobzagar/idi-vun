@@ -529,3 +529,16 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+.profile-photo-wrapper {
+    position: relative;
+    min-width: 0;
+}
+
+.profile-photo-wrapper > .profile-photo {
+    width: 100%;
+}
+
+.profile-photo-tags {
+    color: #d29ef4;
+    font-size: 13px;
+}

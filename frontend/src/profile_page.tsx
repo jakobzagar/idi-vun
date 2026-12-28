@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import './profile_page.css'
+import { PostActions, type Post, type PostChanges } from './edit_post_modal'
 
 type Photo = {
     id: number
     image: string
     description: string
+    tags?: string[]
     likes: number
     comments: number
 }
@@ -49,6 +51,7 @@ const PHOTOS: Photo[] = [
         id: 1,
         image: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=900',
         description: 'Večer elektronske glasbe',
+        tags: ['koncert', 'glasba'],
         likes: 24,
         comments: 3
     },
@@ -225,6 +228,34 @@ export function ProfilePage({ currentUserId }: ProfilePageProps) {
             : [...previous, photoId])
     }
 
+    // Spremembe za zdaj shranimo samo v lokalno stanje profila.
+    function savePhoto(photoId: Post['id'], changes: PostChanges) {
+        if (!isOwnProfile) return
+
+        setProfile((previous) => previous ? {
+            ...previous,
+            photos: previous.photos.map((photo) =>
+                photo.id === photoId ? { ...photo, ...changes } : photo
+            )
+        } : previous)
+
+        setSelectedPhoto((previous) =>
+            previous?.id === photoId ? { ...previous, ...changes } : previous
+        )
+    }
+
+    function deletePhoto(photoId: Post['id']) {
+        if (!isOwnProfile) return
+
+        setProfile((previous) => previous ? {
+            ...previous,
+            photos: previous.photos.filter((photo) => photo.id !== photoId)
+        } : previous)
+
+        setLikedPhotos((previous) => previous.filter((id) => id !== photoId))
+        setSelectedPhoto((previous) => previous?.id === photoId ? null : previous)
+    }
+
     if (!profile) {
         return (
             <div className="profile-page profile-not-found">
@@ -381,21 +412,35 @@ export function ProfilePage({ currentUserId }: ProfilePageProps) {
 
                     <div className="profile-grid">
                         {activeTab === 'photos' ? profile.photos.map((photo) => (
-                            <button
-                                type="button"
-                                key={photo.id}
-                                className="profile-photo"
-                                onClick={() => {
-                                    setSelectedPhoto(photo)
-                                    setDialog('photo')
-                                }}
-                            >
-                                <img src={photo.image} alt={photo.description} />
-                                <div className="profile-photo-information">
-                                    <span>♡ {photo.likes + (likedPhotos.includes(photo.id) ? 1 : 0)}</span>
-                                    <span>▤ {photo.comments}</span>
-                                </div>
-                            </button>
+                            <div key={photo.id} className="profile-photo-wrapper">
+                                <button
+                                    type="button"
+                                    className="profile-photo"
+                                    onClick={() => {
+                                        setSelectedPhoto(photo)
+                                        setDialog('photo')
+                                    }}
+                                >
+                                    <img src={photo.image} alt={photo.description} />
+                                    <div className="profile-photo-information">
+                                        <span>♡ {photo.likes + (likedPhotos.includes(photo.id) ? 1 : 0)}</span>
+                                        <span>▤ {photo.comments}</span>
+                                    </div>
+                                </button>
+
+                                <PostActions
+                                    post={{
+                                        id: photo.id,
+                                        authorId: profile.id,
+                                        imageUrl: photo.image,
+                                        description: photo.description,
+                                        tags: photo.tags ?? [],
+                                    }}
+                                    currentUserId={currentUserId}
+                                    onSave={savePhoto}
+                                    onDelete={deletePhoto}
+                                />
+                            </div>
                         )) : displayedEvents.map((event) => (
                             <button
                                 type="button"
@@ -515,6 +560,13 @@ export function ProfilePage({ currentUserId }: ProfilePageProps) {
                             <div className="profile-dialog-photo">
                                 <img src={selectedPhoto.image} alt={selectedPhoto.description} />
                                 <p>{selectedPhoto.description}</p>
+
+                                {selectedPhoto.tags && selectedPhoto.tags.length > 0 && (
+                                    <p className="profile-photo-tags">
+                                        {selectedPhoto.tags.map((tag) => `#${tag}`).join(' ')}
+                                    </p>
+                                )}
+
                                 <button
                                     type="button"
                                     className="profile-action"
