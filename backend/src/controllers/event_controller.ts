@@ -14,6 +14,7 @@ import {
     listMapEvents,
     updateEvent,
 } from "../services/event_service.js";
+import { sendInvalidField } from "./error_responses.js";
 
 export async function getEvents(
     request: Request<Request["params"], unknown, unknown, ListEventsQuery>,
@@ -85,18 +86,6 @@ export async function removeEvent(request: Request<EventIdParams>, response: Res
     }
 
     response.status(204).end();
-}
-
-function sendInvalidField(
-    response: Response,
-    { invalidField: field, message }: { invalidField: string; message: string },
-) {
-    response.status(400).json({
-        error: {
-            message: "Neveljavni vhodni podatki",
-            fields: [{ location: "body", field, message }],
-        },
-    });
 }
 
 export function sendEventNotFound(response: Response) {
