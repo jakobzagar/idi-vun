@@ -1,6 +1,10 @@
 **
 !package.json
 !package-lock.json
+!shared/package.json
+!shared/tsconfig.json
+!shared/eslint.config.js
+!shared/src/**
 !prisma7.config.ts
 !prisma/schema.prisma
 !backend/package.json

@@ -1,6 +1,7 @@
 services:
     database:
         image: postgres:17-alpine
+        networks: [data]
         environment:
             POSTGRES_DB: ${POSTGRES_DB:?Nastavi POSTGRES_DB}
             POSTGRES_USER: ${POSTGRES_USER:?Nastavi POSTGRES_USER}
@@ -17,6 +18,7 @@ services:
             start_period: 5s
 
     migrations:
+        networks: [data]
         build:
             context: .
             dockerfile: prisma/Dockerfile
@@ -27,7 +29,6 @@ services:
                 condition: service_healthy
 
     backend:
-        profiles: [backend]
         build:
             context: .
             dockerfile: backend/Dockerfile
@@ -35,12 +36,41 @@ services:
         env_file: backend/.env
         environment:
             DATABASE_URL: *database_url
+            PORT: 3000
+            FRONTEND_URL: http://localhost:${FRONTEND_PORT:-5173}
+        networks: [web, data]
+        volumes:
+            - ./backend/src:/app/backend/src:ro
+            - /app/backend/src/generated
+            - uploads:/app/backend/uploads
         ports:
-            - "127.0.0.1:3000:3000"
+            - "127.0.0.1:${BACKEND_PORT:-3000}:3000"
         depends_on:
             migrations:
                 condition: service_completed_successfully
 
+    frontend:
+        build:
+            context: .
+            dockerfile: frontend/Dockerfile
+            target: development
+        environment:
+            VITE_API_BASE_URL: /api
+            API_PROXY_TARGET: http://backend:3000
+        networks: [web]
+        ports:
+            - "127.0.0.1:${FRONTEND_PORT:-5173}:5173"
+        volumes:
+            - ./frontend/src:/app/frontend/src:ro
+        depends_on:
+            backend:
+                condition: service_healthy
+
+networks:
+    web:
+    data:
+
 volumes:
+    uploads:
     postgres_data:
         name: ${POSTGRES_VOLUME:-idi-vun-postgres-data}
