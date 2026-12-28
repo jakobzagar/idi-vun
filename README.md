@@ -14,7 +14,7 @@ Projekt ima pripravljeno osnovno razvojno okolje:
 - npm workspaces s skupnim korenskim `package-lock.json`.
 - Preverjanje tipov, ESLint in produkcijska gradnja za obe aplikaciji.
 
-Paket `shared` je še brez implementacije. Frontend še ne prikazuje dogodkov. Mapa za GitHub Actions je pripravljena, CI workflow še ni dodan.
+Paket `shared` vsebuje sheme Zod, s katerimi frontend in backend preverjata podatke po istih pravilih. Frontend še ne prikazuje dogodkov. Mapa za GitHub Actions je pripravljena, CI workflow še ni dodan.
 
 ## Načrtovane funkcionalnosti
 
@@ -37,6 +37,8 @@ idi-vun/
 │   ├── .env.example
 │   └── package.json
 ├── shared/
+│   ├── src/
+│   └── package.json
 ├── .github/workflows/
 ├── package.json
 └── package-lock.json
@@ -95,15 +97,16 @@ Dejanski `.env` datoteki Git ignorira, vzorca `.env.example` pa se verzionirata.
 | `npm run dev` | Zažene razvojni strežnik frontenda. |
 | `npm run dev:frontend` | Enakovreden ukaz za zagon frontenda. |
 | `npm run dev:backend` | Zažene backend s samodejnim ponovnim zagonom ob spremembah. |
-| `npm run typecheck` | Preveri TypeScript tipe v obeh aplikacijah. |
+| `npm run typecheck` | Zgradi `shared` in preveri TypeScript tipe v vseh paketih. |
 | `npm run check` | Izvede lint in preverjanje tipov. |
 | `npm run lint:fix` | Samodejno popravi težave, ki jih ESLint zna odpraviti. |
-| `npm run lint` | Preveri obe aplikaciji z ESLint. |
-| `npm run build` | Preveri tipe in zgradi aplikaciji v `frontend/dist/` in `backend/dist/`. |
+| `npm run lint` | Preveri vse pakete z ESLint. |
+| `npm run build` | Preveri tipe in zgradi vse pakete v njihove mape `dist/`. |
+| `npm run build:shared` | Zgradi samo `shared`; zaženi ga po spremembi shem med razvojem. |
 | `npm run build:frontend` | Preveri tipe in zgradi samo frontend. |
 | `npm run build:backend` | Preveri tipe in zgradi samo backend. |
-| `npm run clean` | Odstrani mapi `frontend/dist/` in `backend/dist/`. |
-| `npm run rebuild` | Počisti rezultate gradnje in ponovno zgradi obe aplikaciji. |
+| `npm run clean` | Odstrani mape `dist/` v vseh paketih. |
+| `npm run rebuild` | Počisti rezultate gradnje in ponovno zgradi vse pakete. |
 | `npm run preview` | Lokalno prikaže predhodno zgrajeni frontend. |
 | `npm start` | Zažene predhodno zgrajeni backend. |
 
