@@ -12,7 +12,13 @@ import {
     listEventPhotos,
     ratePhoto,
 } from "../services/photo_service.js";
-import { sendForbidden, sendUnauthorized } from "./error_responses.js";
+import {
+    sendForbidden,
+    sendInvalidImage,
+    sendMissingImage,
+    sendUnauthorized,
+    sendUnsupportedImageType,
+} from "./error_responses.js";
 import { sendEventNotFound } from "./event_controller.js";
 
 export async function getEventPhotos(
@@ -39,12 +45,7 @@ export async function postEventPhoto(
     }
 
     if (!request.file) {
-        response.status(400).json({
-            error: {
-                message: "Neveljavni vhodni podatki",
-                fields: [{ location: "body", field: "image", message: "Fotografija manjka" }],
-            },
-        });
+        sendMissingImage(response);
         return;
     }
 
@@ -56,16 +57,12 @@ export async function postEventPhoto(
     });
 
     if (result === "unsupported_type") {
-        response.status(415).json({
-            error: { message: "Dovoljene so samo slike JPEG, PNG in WebP" },
-        });
+        sendUnsupportedImageType(response);
         return;
     }
 
     if (result === "invalid_image") {
-        response.status(400).json({
-            error: { message: "Fotografija je poškodovana ali ima preveč slikovnih pik" },
-        });
+        sendInvalidImage(response);
         return;
     }
 
