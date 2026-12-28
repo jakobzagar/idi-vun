@@ -1,0 +1,12 @@
+**
+!package.json
+!package-lock.json
+!prisma7.config.ts
+!prisma/schema.prisma
+!backend/package.json
+!backend/tsconfig.json
+!backend/openapi.yaml
+!backend/src/**
+backend/src/generated/**
+**/.env*
+!backend/eslint.config.js
