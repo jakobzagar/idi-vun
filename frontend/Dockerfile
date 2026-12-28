@@ -5,10 +5,13 @@ USER node
 
 COPY --chown=node:node package.json package-lock.json ./
 COPY --chown=node:node frontend/package.json frontend/
-RUN npm ci --workspace=frontend && npm cache clean --force
+COPY --chown=node:node shared/package.json shared/
+RUN npm ci --workspace=frontend --workspace=shared && npm cache clean --force
+COPY --chown=node:node shared/ shared/
 COPY --chown=node:node frontend/ frontend/
 
 FROM base AS development
+RUN npm run build:shared
 ENV VITE_API_BASE_URL=http://localhost:3000/api
 EXPOSE 5173
 CMD ["npm", "run", "dev", "--workspace=frontend", "--", "--host", "0.0.0.0"]
