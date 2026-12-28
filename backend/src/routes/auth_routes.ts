@@ -10,7 +10,7 @@ import {
 import { authenticate } from "../middleware/authenticate.js";
 import { loginLimiter, registerLimiter } from "../middleware/rate_limit.js";
 import { validate } from "../middleware/validate.js";
-import { changePasswordSchema, loginSchema, registerSchema } from "../schemas/auth_schema.js";
+import { changePasswordSchema, loginSchema, registerSchema } from "@idi-vun/shared";
 
 export const authRoutes = Router();
 

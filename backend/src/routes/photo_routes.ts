@@ -1,3 +1,4 @@
+import { createPhotoSchema } from "@idi-vun/shared";
 import express, { Router } from "express";
 import {
     getEventPhotos,
@@ -12,7 +13,6 @@ import { uploadPhoto } from "../middleware/upload_photo.js";
 import { validate } from "../middleware/validate.js";
 import { eventIdParamsSchema } from "../schemas/event_schema.js";
 import {
-    createPhotoSchema,
     listPhotosSchema,
     photoIdParamsSchema,
     ratePhotoSchema,

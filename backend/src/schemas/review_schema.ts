@@ -1,6 +1,6 @@
+import { textSchema } from "@idi-vun/shared";
 import { z } from "zod";
 import { scoreSchema } from "./score_schema.js";
-import { textSchema } from "./text_schema.js";
 
 const MAX_REVIEW_LENGTH = 2000;
 

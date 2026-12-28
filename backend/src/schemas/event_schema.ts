@@ -1,7 +1,7 @@
+import { textSchema } from "@idi-vun/shared";
 import { z } from "zod";
 import { createCategoryIdsSchema } from "./category_schema.js";
 import { paginationSchema } from "./pagination_schema.js";
-import { textSchema } from "./text_schema.js";
 
 const MAX_LATITUDE = 90;
 const MAX_LONGITUDE = 180;

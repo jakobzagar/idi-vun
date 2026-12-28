@@ -1,3 +1,4 @@
+import { updateProfileSchema } from "@idi-vun/shared";
 import { Router } from "express";
 import {
     getProfile,
@@ -14,7 +15,6 @@ import { uploadPhoto } from "../middleware/upload_photo.js";
 import { validate } from "../middleware/validate.js";
 import {
     searchUsersSchema,
-    updateProfileSchema,
     updateRoleSchema,
     userIdParamsSchema,
 } from "../schemas/user_schema.js";

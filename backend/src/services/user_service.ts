@@ -1,10 +1,11 @@
+import type { UpdateProfileInput } from "@idi-vun/shared";
 import { Prisma, type Role } from "../generated/prisma/client.js";
 import { escapeLike } from "../lib/escape_like.js";
 import { detectImageExtension } from "../lib/image_type.js";
 import { removePhotoMetadata } from "../lib/photo_processing.js";
 import { deletePhotoFiles, savePhotoFile } from "../lib/photo_storage.js";
 import { prisma } from "../lib/prisma.js";
-import type { SearchUsersQuery, UpdateProfileInput } from "../schemas/user_schema.js";
+import type { SearchUsersQuery } from "../schemas/user_schema.js";
 import { PUBLIC_USER_SELECT } from "./auth_service.js";
 
 const USER_PROFILE_SELECT = {

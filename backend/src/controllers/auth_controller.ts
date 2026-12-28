@@ -1,7 +1,7 @@
 import type { CookieOptions, Request, Response } from "express";
 import { readEnv } from "../lib/env.js";
 import { REFRESH_TOKEN_TTL_SECONDS } from "../lib/token.js";
-import type { ChangePasswordInput, LoginInput, RegisterInput } from "../schemas/auth_schema.js";
+import type { ChangePasswordInput, LoginInput, RegisterInput } from "@idi-vun/shared";
 import {
   changeUserPassword,
   getUserById,
