@@ -4,6 +4,8 @@ import { z } from 'zod'
 import './index.css'
 import App from './app'
 import { MainPage } from './main_page'
+import { GalleryPage } from './gallery/gallery_page'
+import { EventDetailsPage } from './event_details_page'
 import { CreateEventPage } from './create_event/create_event_page'
 
 // privzeta sporočila o napakah v slovenščini
@@ -19,6 +21,8 @@ function getPage() {
     const path = window.location.pathname
     if (path === '/login') return <App />
     if (path === '/events/new' || path === '/events/new/') return <CreateEventPage />
+    if (path === '/gallery' || path === '/gallery/') return <GalleryPage />
+    if (/^\/event\/\d+\/?$/.test(path)) return <EventDetailsPage />
     return <MainPage />
 }
 

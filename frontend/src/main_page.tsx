@@ -295,7 +295,7 @@ export function MainPage() {
 
                 <nav className="main-navigation">
                     <a href="#events" className="active">Dogodki</a>
-                    <a href="#gallery">Galerija</a>
+                    <a href="/gallery">Galerija</a>
                     <button
                         type="button"
                         onClick={() => searchRef.current?.focus()}
@@ -610,7 +610,7 @@ export function MainPage() {
                     <div className="panel-heading">
                         <div>
                             <h2>Utrinki dogodkov</h2>
-                            <p>Predstavitvene fotografije galerije.</p>
+                            <a href="/gallery">Odpri galerijo</a>
                         </div>
                     </div>
 
