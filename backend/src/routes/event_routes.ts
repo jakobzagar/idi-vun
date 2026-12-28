@@ -1,3 +1,4 @@
+import { createEventSchema, updateEventSchema } from "@idi-vun/shared";
 import { Router } from "express";
 import {
     getEvent,
@@ -13,11 +14,9 @@ import { requireEventEditor } from "../middleware/require_event_editor.js";
 import { requireRole } from "../middleware/require_role.js";
 import { validate } from "../middleware/validate.js";
 import {
-    createEventSchema,
     eventIdParamsSchema,
     listEventsSchema,
     mapEventsSchema,
-    updateEventSchema,
 } from "../schemas/event_schema.js";
 
 export const eventRoutes = Router();

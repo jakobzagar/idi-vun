@@ -1,14 +1,10 @@
+import type { CreateEventInput, UpdateEventInput } from "@idi-vun/shared";
 import type { Prisma } from "../generated/prisma/client.js";
 import { escapeLike } from "../lib/escape_like.js";
 import { getStartOfLocalDay } from "../lib/local_date.js";
 import { deletePhotoFiles } from "../lib/photo_storage.js";
 import { prisma } from "../lib/prisma.js";
-import type {
-    CreateEventInput,
-    ListEventsQuery,
-    MapEventsQuery,
-    UpdateEventInput,
-} from "../schemas/event_schema.js";
+import type { ListEventsQuery, MapEventsQuery } from "../schemas/event_schema.js";
 import { categoriesExist, CATEGORY_SELECT } from "./category_service.js";
 
 const MAX_MAP_EVENTS = 500;

@@ -1,7 +1,7 @@
+import type { UpdateProfileInput } from "@idi-vun/shared";
 import type { Request, Response } from "express";
 import type {
     SearchUsersQuery,
-    UpdateProfileInput,
     UpdateRoleInput,
     UserIdParams,
 } from "../schemas/user_schema.js";

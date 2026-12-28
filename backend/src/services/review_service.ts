@@ -1,7 +1,7 @@
+import type { CreateReviewInput, UpdateReviewInput } from "@idi-vun/shared";
 import { Prisma, Role } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import type { PaginationQuery } from "../schemas/pagination_schema.js";
-import type { CreateReviewInput, UpdateReviewInput } from "../schemas/review_schema.js";
 import { isEventPast } from "./event_service.js";
 import { getUserRole } from "./user_service.js";
 

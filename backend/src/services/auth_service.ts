@@ -9,7 +9,7 @@ import {
     REFRESH_TOKEN_TTL_SECONDS,
     verifyRefreshToken,
 } from "../lib/token.js";
-import type { ChangePasswordInput, LoginInput, RegisterInput } from "../schemas/auth_schema.js";
+import type { ChangePasswordInput, LoginInput, RegisterInput } from "@idi-vun/shared";
 
 const BCRYPT_COST = 12;
 const ROTATION_GRACE_MS = 10 * 1000;

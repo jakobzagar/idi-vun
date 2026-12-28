@@ -1,11 +1,7 @@
+import type { CreatePhotoInput, RatePhotoInput } from "@idi-vun/shared";
 import type { Request, Response } from "express";
 import type { EventIdParams } from "../schemas/event_schema.js";
-import type {
-    CreatePhotoInput,
-    ListPhotosQuery,
-    PhotoIdParams,
-    RatePhotoInput,
-} from "../schemas/photo_schema.js";
+import type { ListPhotosQuery, PhotoIdParams } from "../schemas/photo_schema.js";
 import {
     createPhoto,
     deletePhoto,

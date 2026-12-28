@@ -8,7 +8,7 @@ const newPasswordSchema = z
     .string()
     .min(MIN_PASSWORD_LENGTH)
     .refine(
-        (password) => Buffer.byteLength(password, "utf8") <= MAX_PASSWORD_BYTES,
+        (password) => new TextEncoder().encode(password).length <= MAX_PASSWORD_BYTES,
         `Geslo je predolgo (največ ${MAX_PASSWORD_BYTES} bajtov)`,
     );
 

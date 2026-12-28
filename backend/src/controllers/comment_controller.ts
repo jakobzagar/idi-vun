@@ -1,5 +1,6 @@
+import type { CreateCommentInput } from "@idi-vun/shared";
 import type { Request, Response } from "express";
-import type { CommentIdParams, CreateCommentInput } from "../schemas/comment_schema.js";
+import type { CommentIdParams } from "../schemas/comment_schema.js";
 import type { PaginationQuery } from "../schemas/pagination_schema.js";
 import type { PhotoIdParams } from "../schemas/photo_schema.js";
 import { createComment, deleteComment, listComments } from "../services/comment_service.js";

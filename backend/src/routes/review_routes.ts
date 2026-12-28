@@ -1,3 +1,4 @@
+import { createReviewSchema, updateReviewSchema } from "@idi-vun/shared";
 import { Router } from "express";
 import {
     getReviews,
@@ -10,11 +11,7 @@ import { requireAccount } from "../middleware/require_role.js";
 import { validate } from "../middleware/validate.js";
 import { eventIdParamsSchema } from "../schemas/event_schema.js";
 import { paginationSchema } from "../schemas/pagination_schema.js";
-import {
-    createReviewSchema,
-    reviewIdParamsSchema,
-    updateReviewSchema,
-} from "../schemas/review_schema.js";
+import { reviewIdParamsSchema } from "../schemas/review_schema.js";
 
 export const reviewRoutes = Router();
 

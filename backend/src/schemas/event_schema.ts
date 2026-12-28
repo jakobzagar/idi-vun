@@ -1,23 +1,17 @@
+import {
+    isYearAllowed,
+    locationTextSchema,
+    MAX_LATITUDE,
+    MAX_LONGITUDE,
+    textSchema,
+    YEAR_MESSAGE,
+} from "@idi-vun/shared";
 import { z } from "zod";
-import { createCategoryIdsSchema } from "./category_schema.js";
 import { paginationSchema } from "./pagination_schema.js";
-import { textSchema } from "./text_schema.js";
 
-const MAX_LATITUDE = 90;
-const MAX_LONGITUDE = 180;
-
-const MAX_LOCATION_TEXT_LENGTH = 200;
 const MAX_SLUG_LENGTH = 200;
 const MAX_SEARCH_LENGTH = 200;
-const MIN_YEAR = 2000;
-const MAX_YEAR = 2100;
-const YEAR_MESSAGE = `Leto mora biti med ${MIN_YEAR} in ${MAX_YEAR}`;
 
-function isYearAllowed(year: number) {
-    return year >= MIN_YEAR && year <= MAX_YEAR;
-}
-
-const locationTextSchema = textSchema.min(1).max(MAX_LOCATION_TEXT_LENGTH);
 // ostane niz, ker je začetek dneva odvisen od časovnega pasu
 const dateSchema = z.iso
     .date({ abort: true })
@@ -73,55 +67,6 @@ export const mapEventsSchema = z
     });
 
 export type MapEventsQuery = z.output<typeof mapEventsSchema>;
-
-const MAX_TITLE_LENGTH = 200;
-const MAX_DESCRIPTION_LENGTH = 5000;
-const MAX_CATEGORIES = 20;
-
-// brez omejitve bi skrajni datumi povzročili napako v bazi ali se vrnili kot null
-const dateTimeSchema = z.iso
-    .datetime({ offset: true })
-    .transform((value) => new Date(value))
-    .refine((date) => isYearAllowed(date.getUTCFullYear()), YEAR_MESSAGE);
-
-const locationSchema = z
-    .object({
-        name: locationTextSchema,
-        address: locationTextSchema.nullable().optional(),
-        city: locationTextSchema,
-        latitude: z.number().min(-MAX_LATITUDE).max(MAX_LATITUDE).nullable().optional(),
-        longitude: z.number().min(-MAX_LONGITUDE).max(MAX_LONGITUDE).nullable().optional(),
-    })
-    .refine(
-        ({ latitude, longitude }) => (latitude == null) === (longitude == null),
-        "Podani morata biti obe koordinati ali nobena",
-    );
-
-// Pravila za polja dogodka, skupna ustvarjanju in urejanju.
-const eventFieldsSchema = z.object({
-    title: textSchema.min(1).max(MAX_TITLE_LENGTH),
-    // prazen opis shranimo enako kot manjkajočega
-    description: textSchema
-        .max(MAX_DESCRIPTION_LENGTH)
-        .transform((value) => value || null)
-        .nullable()
-        .optional(),
-    startAt: dateTimeSchema,
-    endAt: dateTimeSchema.nullable().optional(),
-    categoryIds: createCategoryIdsSchema(MAX_CATEGORIES).optional(),
-    location: locationSchema.nullable().optional(),
-});
-
-export const createEventSchema = eventFieldsSchema;
-
-export type CreateEventInput = z.output<typeof createEventSchema>;
-
-// Konec glede na začetek preveri service, ker je lahko eden od njiju že v bazi.
-export const updateEventSchema = eventFieldsSchema
-    .partial()
-    .refine((fields) => Object.keys(fields).length > 0, "Pošlji vsaj eno polje za spremembo");
-
-export type UpdateEventInput = z.output<typeof updateEventSchema>;
 
 export const eventIdParamsSchema = z.object({
     id: z.uuid(),
