@@ -59,13 +59,38 @@ npm run env:setup
 
 Skripta `npm run env:setup` pripravi manjkajoče datoteke `.env`, `frontend/.env` in `backend/.env`. Za novo bazo ustvari naključno geslo, za backend pa dve različni skrivnosti JWT. Obstoječe datoteke ohrani. Manjkajoče vrednosti v njih dopolni po vzorcih `.env.example`.
 
-### PostgreSQL v Dockerju
+### Celotno razvojno okolje z Docker Compose
 
-Če že uporabljaš kontejner `idi-vun-postgres`, ga pred prehodom na Compose ustavi z `docker stop idi-vun-postgres`. Obstoječi nosilec `idi-vun-postgres-data` ohrani. V korenski `.env` uporabi obstoječe ime baze, uporabnika in geslo. PostgreSQL nastavitve za inicializacijo uporabi samo ob prvem zagonu s praznim nosilcem.
+Pred prehodom na Compose ustavi stare samostojne kontejnerje, če tečejo na istih vratih (na primer `docker stop idi-vun-api idi-vun-postgres`). Obstoječi nosilec `idi-vun-postgres-data` ohrani. V korenski `.env` uporabi obstoječe ime baze, uporabnika in geslo. PostgreSQL nastavitve za inicializacijo uporabi samo ob prvem zagonu s praznim nosilcem.
+
+Po pripravi datotek `.env` zaženi vse storitve iz korena projekta.
+
+```bash
+docker compose up --build
+```
+
+Ko je PostgreSQL pripravljen, se izvedejo migracije. Izhodna koda 0 za `migrations` pomeni uspeh. Nato se zažene backend in po uspešnem preverjanju API-ja še frontend.
+
+- [Frontend](http://localhost:5173) uporablja Vite, ki zahteve [za API](http://localhost:5173/api/health) posreduje na `backend:3000` po omrežju `web`.
+- [Backend](http://localhost:3000/api/docs/) in migracije dostopajo do PostgreSQL na `database:5432` po omrežju `data`.
+- Vrata so objavljena samo na lokalnem računalniku. Spremembe v `frontend/src` in `backend/src` se osvežijo samodejno. Po spremembah skupnih shem, Prisma sheme ali odvisnosti izvedi `docker compose down` in ponovno zgradi slike.
+
+V drugem terminalu preveri stanje in nato ustavi okolje.
+
+```bash
+docker compose ps -a
+docker compose down
+```
+
+Podatki baze in naložene slike ostanejo na nosilcih. Možnost `down -v` izbriše tudi te podatke. Obstoječe datoteke iz samostojnega kontejnerja se v novi nosilec `uploads` ne prenesejo samodejno.
+
+### Samo PostgreSQL v Dockerju
+
+Če frontend in backend zaganjaš z npm na gostitelju, namesto celotnega okolja zaženi samo bazo in migracije.
 
 ```bash
 docker compose up -d --wait database
-npx prisma migrate deploy --config prisma7.config.ts
+docker compose run --rm --build migrations
 npx prisma generate --config prisma7.config.ts --generator client
 ```
 
@@ -73,7 +98,26 @@ Compose prenese uradno sliko `postgres:17-alpine` in počaka na pripravljenost b
 
 Prisma CLI uporablja `DATABASE_URL` iz korenske `.env`. Lokalni backend uporablja isti naslov v `backend/.env`. Če backend teče v samostojnem kontejnerju na Docker Desktop, v njegovi povezavi zamenjaj `127.0.0.1` s `host.docker.internal`. Ob spremembi vrat ali prijavnih podatkov uskladi oba naslova.
 
-### Zagon aplikacij
+### Migracije Prisma
+
+Storitev `migrations` uporabi shemo in migracije iz mape `prisma/`. Znotraj omrežja Compose se poveže z bazo na `database:5432`. Po spremembi migracij ponovi ukaz `docker compose run --rm --build migrations`. Prisma izvede samo še neizvedene migracije in ob uspehu vrne izhodno kodo 0.
+
+Za zagon razvojnega backenda skupaj z bazo in migracijami uporabi naslednji ukaz. Vrata 3000 morajo biti prosta.
+
+```bash
+docker compose up --build backend
+```
+
+Compose počaka na pripravljenost baze in uspešen zaključek migracij. Če migracija odpove, se novi backend ne zažene. Napako preveri z `docker compose logs migrations`. Za ustavitev vseh treh storitev uporabi `docker compose down`.
+
+Sliko za migracije lahko uporabiš tudi samostojno. V lupini nastavi `DATABASE_URL` na povezavo, ki je dosegljiva iz kontejnerja.
+
+```bash
+docker build -f prisma/Dockerfile -t idi-vun-migrations:local .
+docker run --rm -e DATABASE_URL idi-vun-migrations:local
+```
+
+### Zagon aplikacij z npm
 
 Obe aplikaciji lahko zaženeš skupaj z `npm run dev:all`; `Ctrl+C` ustavi oba strežnika.
 
@@ -97,17 +141,18 @@ Frontend je privzeto na `http://localhost:5173`, backend pa na `http://localhost
 | --- | --- | --- | --- |
 | `.env` | `POSTGRES_DB`, `POSTGRES_USER` | `idi_vun` | Ime razvojne baze in uporabnika. |
 | `.env` | `POSTGRES_PASSWORD` | – | Geslo za inicializacijo baze. |
+| `.env` | `FRONTEND_PORT`, `BACKEND_PORT` | `5173`, `3000` | Lokalna vrata aplikacij v Compose. |
 | `.env` | `POSTGRES_PORT` | `55432` | Vrata na gostitelju, dostopna le prek `127.0.0.1`. |
 | `.env` | `POSTGRES_VOLUME` | `idi-vun-postgres-data` | Ime nosilca za podatke PostgreSQL. |
 | `.env`, `backend/.env` | `DATABASE_URL` | – | Povezava Prisma v obliki `postgresql://uporabnik:geslo@127.0.0.1:55432/idi_vun`. |
-| `frontend/.env` | `VITE_API_BASE_URL` | `/api` | Predvidena osnova za klice API-ja; trenutna stran je še ne uporablja. |
+| `frontend/.env` | `VITE_API_BASE_URL` | `/api` | Osnova za klice API-ja. Compose uporablja pot `/api`. |
 | `backend/.env` | `PORT` | `3000` | Vrata API-strežnika. |
 | `backend/.env` | `FRONTEND_URL` | `http://localhost:5173` | Naslov frontenda za CORS. Če ni lokalen, se piškotek pošilja samo prek HTTPS. |
 | `backend/.env` | `TRUST_PROXY_HOPS` | `0` | Število posrednikov (npr. nginx) pred backendom; potrebno za pravilno omejevanje poskusov po IP. |
 | `backend/.env` | `JWT_ACCESS_SECRET` | – | Skrivnost za podpisovanje access tokenov (obvezna). |
 | `backend/.env` | `JWT_REFRESH_SECRET` | – | Skrivnost za podpisovanje refresh tokenov (obvezna). |
 
-Vite v razvoju preusmerja zahteve `/api` na `http://localhost:3000`. Ob spremembi vrat backenda posodobi proxy v `frontend/vite.config.ts`. Za produkcijo je treba usmerjanje API-ja nastaviti ločeno.
+Pri zagonu z npm Vite preusmerja zahteve `/api` na `http://localhost:3000`. Ob spremembi vrat backenda posodobi proxy v `frontend/vite.config.ts`. Za produkcijo je treba usmerjanje API-ja nastaviti ločeno.
 
 Git ignorira datoteke `.env` in sledi vzorcem `.env.example`. Spremenljivke `VITE_` so javne v brskalniku. Po spremembi okolja ponovno zaženi ustrezni razvojni strežnik.
 

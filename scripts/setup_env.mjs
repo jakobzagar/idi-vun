@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { parseEnv } from 'node:util'
 
 const SECRET_BYTES = 32
@@ -42,3 +42,6 @@ if (!database.DATABASE_URL) {
 
 setupEnv('frontend/.env')
 setupEnv('backend/.env', { DATABASE_URL: database.DATABASE_URL })
+
+// Docker potrebuje obstoječo priklopno točko znotraj mape src, ki je samo za branje.
+mkdirSync(new URL('backend/src/generated/', root), { recursive: true })

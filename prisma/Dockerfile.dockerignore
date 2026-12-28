@@ -1,0 +1,8 @@
+**
+!package.json
+!package-lock.json
+!prisma7.config.ts
+!prisma/package.json
+!prisma/schema.prisma
+!prisma/migrations/migration_lock.toml
+!prisma/migrations/*/migration.sql

@@ -1,0 +1,9 @@
+{
+    "name": "@idi-vun/migrations",
+    "version": "0.0.0",
+    "private": true,
+    "devDependencies": {
+        "dotenv": "^17.4.2",
+        "prisma": "^7.10.1"
+    }
+}
