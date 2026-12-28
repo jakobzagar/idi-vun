@@ -1,11 +1,8 @@
+import type { CreateReviewInput, UpdateReviewInput } from "@idi-vun/shared";
 import type { Request, Response } from "express";
 import type { EventIdParams } from "../schemas/event_schema.js";
 import type { PaginationQuery } from "../schemas/pagination_schema.js";
-import type {
-    CreateReviewInput,
-    ReviewIdParams,
-    UpdateReviewInput,
-} from "../schemas/review_schema.js";
+import type { ReviewIdParams } from "../schemas/review_schema.js";
 import {
     createReview,
     deleteReview,

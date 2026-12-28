@@ -1,3 +1,4 @@
+import { setInterestsSchema } from "@idi-vun/shared";
 import { Router } from "express";
 import {
     getInterests,
@@ -7,7 +8,6 @@ import {
 import { authenticate } from "../middleware/authenticate.js";
 import { requireAccount } from "../middleware/require_role.js";
 import { validate } from "../middleware/validate.js";
-import { setInterestsSchema } from "../schemas/interest_schema.js";
 import { paginationSchema } from "../schemas/pagination_schema.js";
 
 export const interestRoutes = Router();

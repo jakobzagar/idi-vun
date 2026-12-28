@@ -1,10 +1,9 @@
+import type { CreateEventInput, UpdateEventInput } from "@idi-vun/shared";
 import type { Request, Response } from "express";
 import type {
-    CreateEventInput,
     EventIdParams,
     ListEventsQuery,
     MapEventsQuery,
-    UpdateEventInput,
 } from "../schemas/event_schema.js";
 import {
     createEvent,

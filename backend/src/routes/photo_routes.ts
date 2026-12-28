@@ -1,4 +1,4 @@
-import { createPhotoSchema } from "@idi-vun/shared";
+import { createPhotoSchema, ratePhotoSchema } from "@idi-vun/shared";
 import express, { Router } from "express";
 import {
     getEventPhotos,
@@ -12,11 +12,7 @@ import { requireAccount } from "../middleware/require_role.js";
 import { uploadPhoto } from "../middleware/upload_photo.js";
 import { validate } from "../middleware/validate.js";
 import { eventIdParamsSchema } from "../schemas/event_schema.js";
-import {
-    listPhotosSchema,
-    photoIdParamsSchema,
-    ratePhotoSchema,
-} from "../schemas/photo_schema.js";
+import { listPhotosSchema, photoIdParamsSchema } from "../schemas/photo_schema.js";
 
 export const photoRoutes = Router();
 

@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { paginationSchema } from "./pagination_schema.js";
-import { scoreSchema } from "./score_schema.js";
 
 export const photoIdParamsSchema = z.object({
     id: z.uuid(),
@@ -13,9 +12,3 @@ export const listPhotosSchema = paginationSchema.extend({
 });
 
 export type ListPhotosQuery = z.output<typeof listPhotosSchema>;
-
-export const ratePhotoSchema = z.object({
-    score: scoreSchema,
-});
-
-export type RatePhotoInput = z.output<typeof ratePhotoSchema>;

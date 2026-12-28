@@ -1,5 +1,5 @@
+import type { SetInterestsInput } from "@idi-vun/shared";
 import type { Request, Response } from "express";
-import type { SetInterestsInput } from "../schemas/interest_schema.js";
 import type { PaginationQuery } from "../schemas/pagination_schema.js";
 import { listInterests, listSimilarUsers, replaceInterests } from "../services/interest_service.js";
 import { sendInvalidField, sendUnauthorized } from "./error_responses.js";
