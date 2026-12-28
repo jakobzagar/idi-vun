@@ -3,11 +3,17 @@ import type { UpdateProfileInput, UpdateRoleInput, UserIdParams } from "../schem
 import {
     deleteUser,
     getUserProfile,
+    updateUserAvatar,
     updateUserProfile,
     updateUserRole,
 } from "../services/user_service.js";
 import { clearRefreshCookie } from "./auth_controller.js";
-import { sendUnauthorized } from "./error_responses.js";
+import {
+    sendInvalidImage,
+    sendMissingImage,
+    sendUnauthorized,
+    sendUnsupportedImageType,
+} from "./error_responses.js";
 
 export async function getProfile(request: Request<UserIdParams>, response: Response) {
     const profile = await getUserProfile(request.params.id);
@@ -36,6 +42,38 @@ export async function patchProfile(
 
     if (result === "username_taken") {
         response.status(409).json({ error: { message: "Uporabniško ime je zasedeno" } });
+        return;
+    }
+
+    response.json(result);
+}
+
+export async function postAvatar(request: Request, response: Response) {
+    if (!request.userId) {
+        sendUnauthorized(response);
+        return;
+    }
+
+    if (!request.file) {
+        sendMissingImage(response);
+        return;
+    }
+
+    const result = await updateUserAvatar(request.userId, request.file.buffer);
+
+    if (result === "unsupported_type") {
+        sendUnsupportedImageType(response);
+        return;
+    }
+
+    if (result === "invalid_image") {
+        sendInvalidImage(response);
+        return;
+    }
+
+    // račun je bil izbrisan med nalaganjem
+    if (result === "user_not_found") {
+        sendUnauthorized(response);
         return;
     }
 
