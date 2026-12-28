@@ -340,6 +340,67 @@ paths:
                             example:
                                 error:
                                     message: Prijava je potrebna
+    /api/users/me/avatar:
+        post:
+            tags: [Users]
+            summary: Nalaganje svoje profilne slike
+            description: Naloži ali zamenja profilno sliko; prejšnja se izbriše. Dovoljene so slike JPEG, PNG in WebP do 5 MB, tip se preveri po vsebini. Metapodatki EXIF se odstranijo, zasuk se ohrani. Datoteka je dostopna na naslovu iz polja avatarUrl.
+            security:
+                - bearerAuth: []
+            requestBody:
+                required: true
+                content:
+                    multipart/form-data:
+                        schema:
+                            type: object
+                            required: [image]
+                            properties:
+                                image:
+                                    type: string
+                                    format: binary
+            responses:
+                "200":
+                    description: Profilna slika je shranjena
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/UserProfile"
+                "400":
+                    description: Neveljaven obrazec, manjkajoča ali poškodovana slika ali več kot 50 milijonov slikovnih pik
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
+                "413":
+                    description: Slika je večja od 5 MB
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Fotografija je lahko velika največ 5 MB
+                "415":
+                    description: Datoteka ni slika JPEG, PNG ali WebP
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: "Dovoljene so samo slike JPEG, PNG in WebP"
     /api/users/{id}/role:
         patch:
             tags: [Users]
@@ -1383,7 +1444,7 @@ paths:
         get:
             tags: [Photos]
             summary: Datoteka fotografije
-            description: Naslov je v polju imageUrl. Prijava ni potrebna.
+            description: Naslov je v polju imageUrl oziroma avatarUrl. Prijava ni potrebna.
             parameters:
                 - name: fileName
                   in: path
