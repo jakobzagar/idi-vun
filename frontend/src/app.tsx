@@ -1,3 +1,4 @@
+import { loginSchema, registerSchema } from '@idi-vun/shared'
 import { useState, type FormEvent } from 'react'
 
 type Mode = 'login' | 'register'
@@ -12,6 +13,14 @@ const FIELD_LABELS = {
 }
 
 type Field = keyof typeof FIELD_LABELS
+
+const REQUIRED_MESSAGES: Record<Field, string> = {
+    username: 'Vnesi uporabniško ime.',
+    email: 'Vnesi e-poštni naslov.',
+    password: 'Vnesi geslo.',
+    confirm: 'Ponovno vnesi geslo.',
+}
+
 type FieldErrors = Partial<Record<Field, string>>
 
 const FORM_FIELDS: Record<Mode, Field[]> = {
@@ -35,21 +44,23 @@ function readForm(form: HTMLFormElement) {
 
 type FormValues = ReturnType<typeof readForm>
 
-// Ponovljeno geslo preverimo samo v brskalniku.
+// Ponovljeno geslo preverimo samo v brskalniku, ostalo s skupnimi shemami.
 function validateForm(values: FormValues, mode: Mode) {
     const errors: FieldErrors = {}
-    const { email, username, password, confirm } = values
+    const schema = mode === 'login' ? loginSchema : registerSchema
+    const result = schema.safeParse(values)
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        errors.email = 'Vnesi veljaven e-poštni naslov.'
+    for (const issue of result.error?.issues ?? []) {
+        const name = FORM_FIELDS[mode].find((field) => field === issue.path[0])
+        if (name && !errors[name]) {
+            errors[name] = values[name] ? issue.message : REQUIRED_MESSAGES[name]
+        }
     }
-    if (!password) errors.password = 'Vnesi geslo.'
 
     if (mode === 'register') {
-        if (!username) errors.username = 'Vnesi uporabniško ime.'
-        if (!confirm) {
-            errors.confirm = 'Ponovno vnesi geslo.'
-        } else if (password !== confirm) {
+        if (!values.confirm) {
+            errors.confirm = REQUIRED_MESSAGES.confirm
+        } else if (values.password !== values.confirm) {
             errors.confirm = 'Gesli se ne ujemata.'
         }
     }
