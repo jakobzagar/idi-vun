@@ -180,4 +180,25 @@ Git ignorira datoteke `.env` in sledi vzorcem `.env.example`. Spremenljivke `VIT
 
 Za gradnjo posamezne aplikacije uporabi `npm run build:frontend` ali `npm run build:backend`, ki prej zgradita tudi `shared`. Pred neposrednimi ukazi, npr. `npm run typecheck --workspace=frontend`, po svežem `npm ci` ali `npm run clean` najprej zaženi `npm run build:shared`. Odvisnosti dodajaj ciljnemu paketu z `npm install <paket> --workspace=backend` oziroma `--workspace=frontend`.
 
-Avtomatizirani testi in ukaz `npm test` še niso nastavljeni.
+## Neprekinjena integracija (CI)
+
+[CI](.github/workflows/ci.yml) ob pull requestu v `main` in pushu na `main` vzporedno zažene dve opravili.
+
+- **Code checks and build** z ukazom `npm run ci:quality` namesti odvisnosti, preveri shemo Prisma, ustvari Prisma Client ter izvede lint, preverjanje tipov in gradnjo.
+- **Docker Compose integration tests** preveri konfiguracijo Compose, zgradi produkcijski sliki frontenda in backenda ter sliko za migracije in zažene integracijske teste.
+
+Za lokalno preverjanje z že nameščenimi odvisnostmi uporabi `npm run quality`. Manjkajoče datoteke `.env` se ustvarijo samodejno.
+
+## Integracijski testi
+
+V korenu projekta z Node.js 24 in zagnanim Dockerjem s Compose izvedi isti ukaz kot v CI.
+
+```bash
+npm run test:integration
+```
+
+[Samostojni Compose](compose.test.yaml) za vsak zagon pripravi prazen PostgreSQL v pomnilniku, izvede migracije Prisma in zažene backend ter Nginx. Ko je API dosegljiv prek Nginxa, ločen vsebnik zažene vse datoteke `*.test.mjs` v [tests/integration](tests/integration).
+
+Testi preverijo serviranje frontenda, povezavo API-ja z bazo, registracijo, prijavo, osveževanje seje, odjavo, profile, dogodke, kategorije in uporabniške pravice.
+
+Obe okolji imata ločeni omrežji `web` (frontend in backend) in `data` (backend, migracije in baza). Testni vsebnik je priključen samo na `web`. Razvojno okolje lahko ostane zagnano. Testi ne potrebujejo lokalnih datotek `.env` in ne odpirajo vrat na gostitelju. Ob napaki skripta izpiše dnevnike storitev. Po koncu odstrani testne vsebnike, omrežja in slike, zgrajene za ta zagon.
