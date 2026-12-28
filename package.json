@@ -11,6 +11,7 @@
   "scripts": {
     "ci:quality": "npm ci && npm run quality",
     "quality": "npm run env:setup && npm run prisma:validate && npm run prisma:generate && npm run check && npm run build",
+    "test:integration": "node scripts/test_integration.mjs",
     "prisma:validate": "prisma validate --config prisma7.config.ts",
     "prisma:generate": "prisma generate --config prisma7.config.ts --generator client",
     "docker:build": "npm run docker:frontend && npm run docker:backend && npm run docker:migrations",
