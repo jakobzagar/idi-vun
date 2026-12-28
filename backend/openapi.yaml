@@ -236,6 +236,62 @@ paths:
                             example:
                                 error:
                                     message: Prijava je potrebna
+    /api/users:
+        get:
+            tags: [Users]
+            summary: Iskanje uporabnikov po uporabniškem imenu
+            description: Vrne uporabnike, katerih uporabniško ime vsebuje iskani niz, razvrščene po imenu.
+            security:
+                - bearerAuth: []
+            parameters:
+                - name: search
+                  in: query
+                  required: true
+                  description: Del uporabniškega imena; velike in male črke niso pomembne
+                  schema:
+                      type: string
+                      minLength: 2
+                      maxLength: 200
+                - name: page
+                  in: query
+                  schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 1000000
+                      default: 1
+                - name: limit
+                  in: query
+                  description: Število uporabnikov na stran
+                  schema:
+                      type: integer
+                      minimum: 1
+                      maximum: 50
+                      default: 10
+            responses:
+                "200":
+                    description: Seznam uporabnikov; prazen, če ni zadetkov
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/UserList"
+                "400":
+                    description: Iskalni niz manjka ali ima manj kot 2 znaka, ali pa so parametri strani neveljavni
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Neveljavni vhodni podatki
+                "401":
+                    description: Token manjka, je neveljaven ali potekel, ali pa račun ne obstaja več
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Error"
+                            example:
+                                error:
+                                    message: Prijava je potrebna
     /api/users/{id}:
         get:
             tags: [Users]
@@ -1875,6 +1931,34 @@ components:
                 createdAt:
                     type: string
                     format: date-time
+        UserList:
+            type: object
+            required: [users, page, limit, total]
+            properties:
+                users:
+                    type: array
+                    items:
+                        $ref: "#/components/schemas/UserSummary"
+                page:
+                    type: integer
+                limit:
+                    type: integer
+                total:
+                    type: integer
+                    description: Skupno število zadetkov
+        UserSummary:
+            type: object
+            required: [id, username, avatarUrl]
+            properties:
+                id:
+                    type: string
+                    format: uuid
+                username:
+                    type: string
+                avatarUrl:
+                    type: string
+                    nullable: true
+                    description: Naslov profilne slike; null, če je uporabnik nima
         UserProfile:
             type: object
             required: [id, username, avatarUrl, createdAt]
