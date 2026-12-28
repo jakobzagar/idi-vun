@@ -110,6 +110,6 @@ Dejanski `.env` datoteki Git ignorira, vzorca `.env.example` pa se verzionirata.
 | `npm run preview` | Lokalno prikaže predhodno zgrajeni frontend. |
 | `npm start` | Zažene predhodno zgrajeni backend. |
 
-Za posamezen paket uporabi npr. `npm run build --workspace=frontend`. Odvisnosti dodajaj ciljnemu paketu z `npm install <paket> --workspace=backend` oziroma `--workspace=frontend`.
+Za gradnjo posamezne aplikacije uporabi `npm run build:frontend` ali `npm run build:backend`, ki prej zgradita tudi `shared`. Pred neposrednimi ukazi, npr. `npm run typecheck --workspace=frontend`, po svežem `npm ci` ali `npm run clean` najprej zaženi `npm run build:shared`. Odvisnosti dodajaj ciljnemu paketu z `npm install <paket> --workspace=backend` oziroma `--workspace=frontend`.
 
 Avtomatizirani testi in ukaz `npm test` še niso nastavljeni.
