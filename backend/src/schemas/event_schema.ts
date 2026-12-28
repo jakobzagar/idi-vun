@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { createCategoryIdsSchema } from "./category_schema.js";
 import { paginationSchema } from "./pagination_schema.js";
 import { textSchema } from "./text_schema.js";
 
@@ -107,11 +108,7 @@ const eventFieldsSchema = z.object({
         .optional(),
     startAt: dateTimeSchema,
     endAt: dateTimeSchema.nullable().optional(),
-    categoryIds: z
-        .array(z.uuid().toLowerCase())
-        .max(MAX_CATEGORIES)
-        .transform((ids) => [...new Set(ids)])
-        .optional(),
+    categoryIds: createCategoryIdsSchema(MAX_CATEGORIES).optional(),
     location: locationSchema.nullable().optional(),
 });
 
