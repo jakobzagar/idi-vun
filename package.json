@@ -9,6 +9,14 @@
     "prisma"
   ],
   "scripts": {
+    "ci:quality": "npm ci && npm run quality",
+    "quality": "npm run env:setup && npm run prisma:validate && npm run prisma:generate && npm run check && npm run build",
+    "prisma:validate": "prisma validate --config prisma7.config.ts",
+    "prisma:generate": "prisma generate --config prisma7.config.ts --generator client",
+    "docker:build": "npm run docker:frontend && npm run docker:backend && npm run docker:migrations",
+    "docker:frontend": "docker build -f frontend/Dockerfile --target production .",
+    "docker:backend": "docker build -f backend/Dockerfile --target production .",
+    "docker:migrations": "docker build -f prisma/Dockerfile .",
     "build:shared": "npm run build --workspace=shared",
     "dev": "npm run build:shared && npm run dev --workspace=frontend",
     "build": "npm run build --workspaces --if-present",
