@@ -5,6 +5,7 @@
 !frontend/index.html
 !frontend/tsconfig.json
 !frontend/vite.config.ts
+!frontend/eslint.config.js
 !frontend/nginx.conf
 !frontend/public/**
 !frontend/src/**
