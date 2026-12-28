@@ -1,0 +1,448 @@
+/* Slogi veljajo samo za stran za objavo. */
+.event-editor {
+    color-scheme: dark;
+    --bg-main: #000000;
+    --bg-card: #101012;
+    --primary: #9028e1;
+    --primary-neon: #ab57e9;
+    --primary-light: #d29ef4;
+    --primary-subtle: rgba(144, 40, 225, 0.15);
+    --primary-border: rgba(171, 87, 233, 0.55);
+    --text-primary: #ffffff;
+    --text-secondary: #b0b0b8;
+    --text-muted: #92929c;
+    --border-strong: #39393f;
+    --border-neon: var(--primary-border);
+    --glow-soft: 0 0 8px #9028e12e, 0 0 20px #9028e114;
+    --glow-medium: 0 0 12px #ab57e959, 0 0 28px #9028e133;
+    --glow-text: 0 0 8px #ab57e973, 0 0 18px #9028e140;
+    --font-heading: "Space Grotesk", "Segoe UI", Arial, sans-serif;
+    --font-body: "Inter", system-ui, "Segoe UI", Arial, sans-serif;
+    --radius-button: 10px;
+    --radius-input: 10px;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-8: 48px;
+    --transition-fast: 150ms ease-out;
+    --navbar-height: 72px;
+    --navbar-mobile-height: 60px;
+    --bg-input: #141416;
+    --border-default: #262629;
+    --radius-card: 14px;
+    --edge: 40px;
+    min-height: 100svh;
+    background: radial-gradient(ellipse at 70% 0%, #9028e119, transparent 55%), #000;
+    color: var(--text-primary);
+    font: 500 14px/1.5 var(--font-body, system-ui);
+    overflow-wrap: anywhere;
+}
+
+.event-editor header, .editor-back, .editor-section,
+.event-editor h2, .event-preview p, .editor-submit, .editor-tags button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.event-editor header {
+    justify-content: space-between;
+    min-height: var(--navbar-height);
+    padding: var(--space-2) var(--edge);
+    background: var(--bg-main);
+    border-bottom: 1px solid var(--border-default);
+}
+
+.event-editor .editor-logo {
+    display: flex;
+    align-items: center;
+    font: 700 26px var(--font-heading);
+    letter-spacing: -1.2px;
+}
+
+.event-editor .editor-logo span {
+    color: var(--primary-neon);
+    text-shadow: var(--glow-text);
+}
+
+.event-editor .editor-logo svg {
+    width: 32px;
+    height: 32px;
+    margin-right: var(--space-2);
+    color: var(--primary-neon);
+}
+
+.editor-mode {
+    color: var(--primary-light);
+    font-size: 13px;
+}
+
+.editor-note {
+    text-align: center;
+}
+
+.editor-note strong {
+    color: var(--primary-light);
+}
+
+.event-editor small {
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-secondary);
+}
+
+.event-editor main {
+    width: min(100%, 1160px);
+    margin: auto;
+    padding: var(--space-6) var(--edge) var(--space-8);
+}
+
+.editor-back {
+    width: fit-content;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-5);
+    transition: color var(--transition-fast);
+}
+
+.editor-back:hover {
+    color: var(--primary-light);
+}
+
+.event-editor form {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 64px;
+}
+
+.event-editor fieldset {
+    min-width: 0;
+}
+
+.event-info, .event-editor aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.event-editor h1 {
+    font: 700 40px/1.2 var(--font-heading, system-ui);
+    letter-spacing: -1.2px;
+    margin-bottom: var(--space-2);
+}
+
+.event-editor h2 {
+    font: 600 20px/1.2 var(--font-heading);
+    letter-spacing: -0.5px;
+}
+
+.event-info label, .event-editor legend {
+    font-weight: 600;
+    display: block;
+    position: relative;
+}
+
+.event-editor legend {
+    margin-bottom: var(--space-2);
+}
+
+.event-info input, .event-info textarea {
+    display: block;
+    margin-top: var(--space-2);
+    font-weight: 400;
+    color: var(--text-primary);
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-input);
+    padding: 0 var(--space-4);
+    height: 46px;
+    width: 100%;
+    min-width: 0;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.event-info textarea {
+    resize: vertical;
+    min-height: 112px;
+    padding-block: var(--space-3);
+}
+
+.event-info ::placeholder {
+    color: var(--text-muted);
+}
+
+.editor-count {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+.event-editor :is(input, textarea):focus {
+    border-color: var(--primary-neon);
+    outline: none;
+    box-shadow: var(--glow-soft);
+}
+
+.event-editor :is(button, a):focus-visible, .editor-upload:focus-within {
+    outline: 2px solid var(--primary-light);
+    outline-offset: 4px;
+}
+
+.event-editor button {
+    cursor: pointer;
+}
+
+.editor-tags, .preview-tags, .editor-thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.editor-tags button, .preview-tags span {
+    border: 1px solid var(--border-strong);
+    border-radius: 9999px;
+    padding: var(--space-2) var(--space-4);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-size: 13px;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.editor-tags button:hover, .editor-tags button[aria-pressed=true], .editor-upload:hover {
+    background: var(--primary-subtle);
+    border-color: var(--border-neon);
+    color: var(--primary-light);
+}
+
+.editor-tags svg {
+    width: 16px;
+    height: 16px;
+}
+
+.editor-section {
+    justify-content: space-between;
+    border-top: 1px solid var(--border-default);
+    padding-top: var(--space-5);
+    margin-top: var(--space-2);
+}
+
+.editor-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+}
+
+/* Slika je samo ozadje predogleda, dokler uporabnik ne izbere svoje. */
+.event-editor aside {
+    align-self: start;
+    position: sticky;
+    top: var(--space-5);
+    padding-top: var(--space-3);
+}
+
+.event-editor aside h2 svg, .editor-upload svg, .event-preview svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.8;
+    color: var(--primary-light);
+    flex: none;
+}
+
+.event-preview {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: end;
+    min-height: 304px;
+    padding: var(--space-5);
+    border-radius: var(--radius-card);
+    background: var(--bg-card) url("./event_preview.jpg") center/cover;
+    border: 1px solid var(--border-strong);
+    margin-bottom: var(--space-2);
+}
+
+.event-preview img, .event-preview::before {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+}
+
+.event-preview::before {
+    content: "";
+    background: linear-gradient(transparent 15%, #000b 62%, #000 100%);
+    z-index: -1;
+}
+
+.event-preview h3 {
+    font: 700 26px/1.2 var(--font-heading);
+    margin-block: var(--space-3);
+    letter-spacing: -0.5px;
+}
+
+.event-preview p + p {
+    margin-top: var(--space-2);
+}
+
+.preview-tags span {
+    background: var(--primary);
+    color: var(--text-primary);
+    padding: var(--space-1) var(--space-3);
+    border: none;
+    font-size: 12px;
+}
+
+.editor-upload {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: var(--space-1);
+    padding: var(--space-5) var(--space-2);
+    border: 1px dashed var(--border-neon);
+    border-radius: var(--radius-input);
+    background: var(--bg-card);
+    transition: background var(--transition-fast);
+}
+
+.editor-upload svg {
+    width: 24px;
+    height: 24px;
+    margin-bottom: var(--space-2);
+}
+
+.editor-upload strong {
+    color: var(--primary-light);
+}
+
+.editor-upload input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.editor-thumbs {
+    margin-top: var(--space-3);
+}
+
+.editor-thumbs button {
+    position: relative;
+}
+
+.editor-thumbs img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: var(--radius-input);
+}
+
+.editor-thumbs svg {
+    position: absolute;
+    top: 0;
+    right: 0;
+    border-radius: 50%;
+    padding: var(--space-1);
+    width: 24px;
+    height: 24px;
+    background: var(--bg-main);
+}
+
+.editor-submit {
+    justify-content: center;
+    background: var(--primary);
+    height: 44px;
+    padding: 0 20px;
+    border-radius: var(--radius-button);
+    font-weight: 600;
+    box-shadow: var(--glow-soft);
+    transition: background 180ms ease-out, transform 180ms ease-out, box-shadow 180ms ease-out;
+}
+
+.editor-submit:hover {
+    color: var(--bg-main);
+    background: var(--primary-neon);
+    box-shadow: var(--glow-medium);
+    transform: translateY(-1px);
+}
+
+.editor-submit:active {
+    transform: none;
+}
+
+.event-editor [role=alert] {
+    color: #ffabb7;
+    margin-top: var(--space-2);
+}
+
+@media (max-width: 1023px) {
+    .event-editor {
+        --edge: 24px;
+    }
+
+    .event-editor form {
+        gap: var(--space-5);
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+
+    .event-info input {
+        padding-inline: var(--space-2);
+    }
+}
+
+@media (max-width: 719px) {
+    .event-editor form, .event-editor .editor-row:last-of-type {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .event-editor main {
+        max-width: 540px;
+        padding-top: var(--space-5);
+    }
+
+    .event-editor aside {
+        position: static;
+    }
+}
+
+@media (max-width: 639px) {
+    .event-editor {
+        --edge: 16px;
+    }
+
+    .event-editor header {
+        min-height: var(--navbar-mobile-height);
+    }
+
+    .event-editor .editor-logo {
+        font-size: 20px;
+        white-space: nowrap;
+    }
+
+    .event-editor h1 {
+        font-size: 30px;
+    }
+
+    .event-info input, .event-info textarea {
+        font-size: 16px;
+    }
+
+    .event-preview {
+        min-height: 240px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .event-editor * {
+        transition: none;
+        transform: none;
+    }
+}
