@@ -40,13 +40,15 @@ idi-vun/
 │   ├── src/
 │   └── package.json
 ├── .github/workflows/
+├── compose.yaml
+├── .env.example
 ├── package.json
 └── package-lock.json
 ```
 
 ## Lokalni zagon
 
-Potrebuješ Node.js 24 ali novejši in npm. Vse ukaze izvajaj iz korena repozitorija.
+Potrebuješ Node.js 24 ali novejši in npm. Za lokalno bazo potrebuješ še Docker s Compose. Vse ukaze izvajaj iz korena repozitorija.
 
 ```bash
 git clone https://github.com/jakobzagar/idi-vun.git
@@ -55,7 +57,23 @@ npm ci
 npm run env:setup
 ```
 
-Ob prvem zagonu ustvari `.env` datoteki iz vzorcev in vanju zapiše naključni JWT skrivnosti; obstoječe lokalne nastavitve ohrani. Če `backend/.env` že imaš, skrivnosti dodaj sam. Vrednost ustvariš z `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`, za vsako skrivnost svojo.
+Skripta `npm run env:setup` pripravi manjkajoče datoteke `.env`, `frontend/.env` in `backend/.env`. Za novo bazo ustvari naključno geslo, za backend pa dve različni skrivnosti JWT. Obstoječe datoteke ohrani. Manjkajoče vrednosti v njih dopolni po vzorcih `.env.example`.
+
+### PostgreSQL v Dockerju
+
+Če že uporabljaš kontejner `idi-vun-postgres`, ga pred prehodom na Compose ustavi z `docker stop idi-vun-postgres`. Obstoječi nosilec `idi-vun-postgres-data` ohrani. V korenski `.env` uporabi obstoječe ime baze, uporabnika in geslo. PostgreSQL nastavitve za inicializacijo uporabi samo ob prvem zagonu s praznim nosilcem.
+
+```bash
+docker compose up -d --wait database
+npx prisma migrate deploy --config prisma7.config.ts
+npx prisma generate --config prisma7.config.ts --generator client
+```
+
+Compose prenese uradno sliko `postgres:17-alpine` in počaka na pripravljenost baze. Z `docker compose ps` preveri stanje `healthy`. Z `docker compose down` ustaviš storitev in ohraniš podatke. Možnost `-v` izbriše tudi nosilec s podatki.
+
+Prisma CLI uporablja `DATABASE_URL` iz korenske `.env`. Lokalni backend uporablja isti naslov v `backend/.env`. Če backend teče v samostojnem kontejnerju na Docker Desktop, v njegovi povezavi zamenjaj `127.0.0.1` s `host.docker.internal`. Ob spremembi vrat ali prijavnih podatkov uskladi oba naslova.
+
+### Zagon aplikacij
 
 Obe aplikaciji lahko zaženeš skupaj z `npm run dev:all`; `Ctrl+C` ustavi oba strežnika.
 
@@ -77,6 +95,11 @@ Frontend je privzeto na `http://localhost:5173`, backend pa na `http://localhost
 
 | Datoteka | Spremenljivka | Privzeta vrednost | Namen |
 | --- | --- | --- | --- |
+| `.env` | `POSTGRES_DB`, `POSTGRES_USER` | `idi_vun` | Ime razvojne baze in uporabnika. |
+| `.env` | `POSTGRES_PASSWORD` | – | Geslo za inicializacijo baze. |
+| `.env` | `POSTGRES_PORT` | `55432` | Vrata na gostitelju, dostopna le prek `127.0.0.1`. |
+| `.env` | `POSTGRES_VOLUME` | `idi-vun-postgres-data` | Ime nosilca za podatke PostgreSQL. |
+| `.env`, `backend/.env` | `DATABASE_URL` | – | Povezava Prisma v obliki `postgresql://uporabnik:geslo@127.0.0.1:55432/idi_vun`. |
 | `frontend/.env` | `VITE_API_BASE_URL` | `/api` | Predvidena osnova za klice API-ja; trenutna stran je še ne uporablja. |
 | `backend/.env` | `PORT` | `3000` | Vrata API-strežnika. |
 | `backend/.env` | `FRONTEND_URL` | `http://localhost:5173` | Naslov frontenda za CORS. Če ni lokalen, se piškotek pošilja samo prek HTTPS. |
@@ -86,14 +109,14 @@ Frontend je privzeto na `http://localhost:5173`, backend pa na `http://localhost
 
 Vite v razvoju preusmerja zahteve `/api` na `http://localhost:3000`. Ob spremembi vrat backenda posodobi proxy v `frontend/vite.config.ts`. Za produkcijo je treba usmerjanje API-ja nastaviti ločeno.
 
-Dejanski `.env` datoteki Git ignorira, vzorca `.env.example` pa se verzionirata. Spremenljivke `VITE_` so javne v brskalniku. Po spremembi okolja ponovno zaženi ustrezni razvojni strežnik.
+Git ignorira datoteke `.env` in sledi vzorcem `.env.example`. Spremenljivke `VITE_` so javne v brskalniku. Po spremembi okolja ponovno zaženi ustrezni razvojni strežnik.
 
 ## Ukazi
 
 | Ukaz | Namen |
 | --- | --- |
 | `npm run dev:all` | Hkrati zažene frontend in backend; ob koncu enega ustavi oba. |
-| `npm run env:setup` | Ustvari manjkajoči `.env` datoteki iz vzorcev in ohrani obstoječi. |
+| `npm run env:setup` | Ustvari manjkajoče datoteke `.env` iz vzorcev in ohrani obstoječe. |
 | `npm run dev` | Zažene razvojni strežnik frontenda. |
 | `npm run dev:frontend` | Enakovreden ukaz za zagon frontenda. |
 | `npm run dev:backend` | Zažene backend s samodejnim ponovnim zagonom ob spremembah. |
