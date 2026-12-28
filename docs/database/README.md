@@ -63,6 +63,11 @@ NOT_GOING NOT_GOING
     }
 
 
+  "UserInterest" {
+
+    }
+
+
   "Location" {
     String id "🗝️"
     String name
@@ -123,6 +128,8 @@ NOT_GOING NOT_GOING
     "Event" }o--|o "Location" : "location"
     "EventCategory" }o--|| "Event" : "event"
     "EventCategory" }o--|| "Category" : "category"
+    "UserInterest" }o--|| "User" : "user"
+    "UserInterest" }o--|| "Category" : "category"
     "Attendance" |o--|| "AttendanceStatus" : "enum:status"
     "Attendance" }o--|| "User" : "user"
     "Attendance" }o--|| "Event" : "event"

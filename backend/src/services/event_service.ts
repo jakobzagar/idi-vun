@@ -1,4 +1,5 @@
 import type { Prisma } from "../generated/prisma/client.js";
+import { escapeLike } from "../lib/escape_like.js";
 import { getStartOfLocalDay } from "../lib/local_date.js";
 import { deletePhotoFiles } from "../lib/photo_storage.js";
 import { prisma } from "../lib/prisma.js";
@@ -8,7 +9,7 @@ import type {
     MapEventsQuery,
     UpdateEventInput,
 } from "../schemas/event_schema.js";
-import { CATEGORY_SELECT } from "./category_service.js";
+import { categoriesExist, CATEGORY_SELECT } from "./category_service.js";
 
 const MAX_MAP_EVENTS = 500;
 
@@ -141,11 +142,6 @@ function createListFilters({
     return filters;
 }
 
-// Prisma pri mode: "insensitive" uporabi ILIKE in znakov %, _ in \ ne ubeži sama.
-function escapeLike(value: string) {
-    return value.replace(/[\\%_]/g, "\\$&");
-}
-
 // Izpusti vmesno tabelo, da odgovor vsebuje samo kategorije.
 export function flattenCategories<Category, Event extends { categories: { category: Category }[] }>(
     event: Event,
@@ -248,11 +244,8 @@ async function findInvalidField(
         return { invalidField: "endAt", message: "Konec ne sme biti pred začetkom" };
     }
 
-    if (categoryIds?.length) {
-        const found = await transaction.category.count({ where: { id: { in: categoryIds } } });
-        if (found !== categoryIds.length) {
-            return { invalidField: "categoryIds", message: "Kategorija ne obstaja" };
-        }
+    if (categoryIds?.length && !(await categoriesExist(transaction, categoryIds))) {
+        return { invalidField: "categoryIds", message: "Kategorija ne obstaja" };
     }
 
     return null;

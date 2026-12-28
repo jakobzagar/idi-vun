@@ -8,13 +8,20 @@ export function sendForbidden(response: Response) {
     response.status(403).json({ error: { message: "Za to dejanje nimaš pravic" } });
 }
 
-export function sendMissingImage(response: Response) {
+export function sendInvalidField(
+    response: Response,
+    { invalidField: field, message }: { invalidField: string; message: string },
+) {
     response.status(400).json({
         error: {
             message: "Neveljavni vhodni podatki",
-            fields: [{ location: "body", field: "image", message: "Fotografija manjka" }],
+            fields: [{ location: "body", field, message }],
         },
     });
+}
+
+export function sendMissingImage(response: Response) {
+    sendInvalidField(response, { invalidField: "image", message: "Fotografija manjka" });
 }
 
 export function sendUnsupportedImageType(response: Response) {
