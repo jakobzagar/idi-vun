@@ -65,13 +65,32 @@ Skripta `npm run env:setup` pripravi manjkajoče datoteke `.env`, `frontend/.env
 
 ```bash
 docker compose up -d --wait database
-npx prisma migrate deploy --config prisma7.config.ts
+docker compose run --rm --build migrations
 npx prisma generate --config prisma7.config.ts --generator client
 ```
 
 Compose prenese uradno sliko `postgres:17-alpine` in počaka na pripravljenost baze. Z `docker compose ps` preveri stanje `healthy`. Z `docker compose down` ustaviš storitev in ohraniš podatke. Možnost `-v` izbriše tudi nosilec s podatki.
 
 Prisma CLI uporablja `DATABASE_URL` iz korenske `.env`. Lokalni backend uporablja isti naslov v `backend/.env`. Če backend teče v samostojnem kontejnerju na Docker Desktop, v njegovi povezavi zamenjaj `127.0.0.1` s `host.docker.internal`. Ob spremembi vrat ali prijavnih podatkov uskladi oba naslova.
+
+### Migracije Prisma
+
+Storitev `migrations` uporabi shemo in migracije iz mape `prisma/`. Znotraj omrežja Compose se poveže z bazo na `database:5432`. Po spremembi migracij ponovi ukaz `docker compose run --rm --build migrations`. Prisma izvede samo še neizvedene migracije in ob uspehu vrne izhodno kodo 0.
+
+Za zagon razvojnega backenda skupaj z bazo in migracijami uporabi naslednji ukaz. Vrata 3000 morajo biti prosta.
+
+```bash
+docker compose up --build backend
+```
+
+Compose počaka na pripravljenost baze in uspešen zaključek migracij. Če migracija odpove, se novi backend ne zažene. Napako preveri z `docker compose logs migrations`. Za ustavitev vseh treh storitev uporabi `docker compose --profile backend down`.
+
+Sliko za migracije lahko uporabiš tudi samostojno. V lupini nastavi `DATABASE_URL` na povezavo, ki je dosegljiva iz kontejnerja.
+
+```bash
+docker build -f prisma/Dockerfile -t idi-vun-migrations:local .
+docker run --rm -e DATABASE_URL idi-vun-migrations:local
+```
 
 ### Zagon aplikacij
 
