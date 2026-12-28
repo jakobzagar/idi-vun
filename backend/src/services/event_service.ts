@@ -1,4 +1,5 @@
 import type { Prisma } from "../generated/prisma/client.js";
+import { escapeLike } from "../lib/escape_like.js";
 import { getStartOfLocalDay } from "../lib/local_date.js";
 import { deletePhotoFiles } from "../lib/photo_storage.js";
 import { prisma } from "../lib/prisma.js";
@@ -139,11 +140,6 @@ function createListFilters({
     }
 
     return filters;
-}
-
-// Prisma pri mode: "insensitive" uporabi ILIKE in znakov %, _ in \ ne ubeži sama.
-function escapeLike(value: string) {
-    return value.replace(/[\\%_]/g, "\\$&");
 }
 
 // Izpusti vmesno tabelo, da odgovor vsebuje samo kategorije.
