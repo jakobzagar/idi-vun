@@ -1,22 +1,42 @@
 # Frontend v Dockerju
 
-Ukaze izvedi v korenu repozitorija. Gradnja uporablja skupni `package-lock.json` in npm workspace `frontend`. Docker sam uporabi `frontend/Dockerfile.dockerignore`.
+Ukaze izvedi iz korena repozitorija. Gradnja uporablja Node.js 24 Alpine, skupni `package-lock.json` in npm workspace `frontend`. Docker uporabi `frontend/Dockerfile.dockerignore`. Privzeti cilj je `production`.
+
+## Gradnja
 
 ```bash
-docker build -f frontend/Dockerfile -t idi-vun-frontend:local .
-docker run --rm -p 127.0.0.1:5173:80 idi-vun-frontend:local
+docker build -f frontend/Dockerfile --target development -t idi-vun-frontend:development .
+docker build -f frontend/Dockerfile --target production -t idi-vun-frontend:production .
 ```
 
-Odpri [zemljevid](http://localhost:5173/) in [prijavo](http://localhost:5173/login). Nginx streže statične datoteke in ob neposrednem obisku poti aplikacije vrne `index.html`.
+## Razvoj
 
-## Povezava z API-jem
-
-Za prikaz strani API ni potreben. Za prijavo in registracijo zaženi oba kontejnerja v istem uporabniško določenem Docker omrežju. Backend naj ima omrežno ime `backend` in posluša na vratih 3000. Nginx posreduje zahteve `/api/` brez spreminjanja poti. Če je Nginx edini posrednik in backend ni neposredno izpostavljen, nastavi `TRUST_PROXY_HOPS=1` na backendu.
-
-Če API že teče na gostitelju, lahko naslov vgradiš v frontend ob gradnji. Uporabi isti ukaz za zagon kot zgoraj.
+Vite ob spremembah lokalne kode v `frontend/src` osveži prikaz v brskalniku. Po spremembi odvisnosti ponovno zgradi sliko.
 
 ```bash
-docker build -f frontend/Dockerfile --build-arg VITE_API_BASE_URL=http://localhost:3000/api -t idi-vun-frontend:local .
+docker run --rm --name idi-vun-web -p 127.0.0.1:5173:5173 \
+    -v "$PWD/frontend/src:/app/frontend/src:ro" \
+    idi-vun-frontend:development
 ```
 
-Naslov mora biti dosegljiv iz brskalnika. Vrednosti `VITE_` so javne.
+Brskalnik privzeto kliče `http://localhost:3000/api`. Za prijavo in registracijo zaženi backend z nastavitvijo `FRONTEND_URL=http://localhost:5173`. Drug naslov API-ja lahko podaš ob zagonu z `-e VITE_API_BASE_URL=...` pred imenom slike.
+
+## Produkcija
+
+Pred zagonom ustavi razvojni kontejner s `Ctrl+C`, saj oba primera uporabljata ista vrata.
+
+```bash
+docker run --rm --name idi-vun-web -p 127.0.0.1:5173:80 idi-vun-frontend:production
+```
+
+Nginx streže statične datoteke in posreduje zahteve `/api/` na `backend:3000`. Za ta način dodaj pri zagonu obeh kontejnerjev `--network ime-omrezja` z imenom obstoječega Docker omrežja, backendu pa še `--network-alias backend`. Če je Nginx edini posrednik in backend ni neposredno izpostavljen, na backendu nastavi `TRUST_PROXY_HOPS=1`.
+
+Če API že teče na gostitelju, lahko namesto tega vgradiš njegov javni naslov ob gradnji. Nato uporabi zgornji ukaz za zagon produkcijske slike.
+
+```bash
+docker build -f frontend/Dockerfile --build-arg VITE_API_BASE_URL=http://localhost:3000/api -t idi-vun-frontend:production .
+```
+
+## Preverjanje
+
+Odpri [zemljevid](http://localhost:5173/) in neposredno obišči [prijavo](http://localhost:5173/login). Za prikaz obeh strani API ni potreben. Vrednosti `VITE_` so javno vidne v brskalniku.
