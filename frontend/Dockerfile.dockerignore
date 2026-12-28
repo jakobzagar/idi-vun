@@ -1,6 +1,10 @@
 **
 !package.json
 !package-lock.json
+!shared/package.json
+!shared/tsconfig.json
+!shared/eslint.config.js
+!shared/src/**
 !frontend/package.json
 !frontend/index.html
 !frontend/tsconfig.json
