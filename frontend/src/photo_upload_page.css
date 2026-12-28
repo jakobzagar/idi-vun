@@ -1,0 +1,367 @@
+.photo-upload-page {
+    --background: #0c0b10;
+    --panel: #17141e;
+    --primary: #9028e1;
+    --accent: #ab57e9;
+    --light-purple: #d29ef4;
+    --muted: #aaa4b2;
+    --border: #342b3c;
+
+    min-height: 100vh;
+    color: #f5f2fa;
+    background:
+        radial-gradient(
+            ellipse at top right,
+            #21112f,
+            transparent 45%
+        ),
+        var(--background);
+    font-family: inherit;
+    color-scheme: dark;
+}
+
+.photo-upload-page * {
+    box-sizing: border-box;
+}
+
+.photo-upload-page button,
+.photo-upload-page input,
+.photo-upload-page select,
+.photo-upload-page textarea {
+    font: inherit;
+}
+
+.photo-upload-page button {
+    cursor: pointer;
+}
+
+.photo-upload-header {
+    display: flex;
+    align-items: center;
+    padding: 20px 6%;
+    background: #101012cc;
+    border-bottom: 1px solid #ffffff12;
+    backdrop-filter: blur(15px);
+}
+
+.photo-upload-logo {
+    color: white;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    text-decoration: none;
+}
+
+.photo-upload-logo span,
+.photo-upload-heading h1 span {
+    color: var(--accent);
+}
+
+.photo-upload-container {
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 45px 24px;
+}
+
+.photo-upload-back {
+    color: var(--muted);
+    font-size: 14px;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.photo-upload-back:hover {
+    color: var(--light-purple);
+}
+
+.photo-upload-heading {
+    margin: 25px 0 35px;
+}
+
+.photo-upload-heading h1 {
+    margin: 0 0 8px;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+}
+
+.photo-upload-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.photo-upload-layout {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    align-items: start;
+    gap: 28px;
+}
+
+.photo-upload-panel {
+    padding: 26px;
+    background: #17141ed9;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 12px 40px #00000030;
+}
+
+.photo-upload-panel h2 {
+    margin: 0 0 22px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.photo-upload-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 330px;
+    padding: 25px;
+    text-align: center;
+    background: radial-gradient(
+        ellipse at center,
+        #251632,
+        #141119
+    );
+    border: 1px dashed #765094;
+    border-radius: 12px;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.photo-upload-area.dragging {
+    background: #39204c;
+    border-color: var(--light-purple);
+}
+
+.photo-upload-icon {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    margin-bottom: 6px;
+    background: #30203d;
+    color: var(--light-purple);
+    border-radius: 15px;
+    font-size: 34px;
+}
+
+.photo-upload-area h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.photo-upload-area p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.photo-upload-area small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.photo-upload-select {
+    margin: 6px 0;
+    padding: 10px 20px;
+    border: 1px solid #69418c;
+    border-radius: 8px;
+    background: #32203f;
+    color: var(--light-purple);
+    transition: background 0.2s;
+}
+
+.photo-upload-select:hover {
+    background: #48265e;
+}
+
+.photo-upload-preview {
+    display: block;
+    width: 100%;
+    max-height: 320px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.photo-upload-file-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 15px;
+    color: var(--muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.photo-upload-file-info button {
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: var(--light-purple);
+}
+
+.photo-upload-field {
+    margin-bottom: 24px;
+}
+
+.photo-upload-field label {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.photo-upload-field-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.photo-upload-field-heading small {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.photo-upload-field select,
+.photo-upload-field textarea,
+.photo-upload-tag-input {
+    width: 100%;
+    padding: 13px;
+    color: #f5f2fa;
+    background: #100e16;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.photo-upload-field select:focus,
+.photo-upload-field textarea:focus,
+.photo-upload-tag-input:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px #ab57e916;
+}
+
+.photo-upload-field textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.photo-upload-field textarea::placeholder,
+.photo-upload-tag-input input::placeholder {
+    color: #9e94a7;
+}
+
+.photo-upload-tag-input {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+}
+
+.photo-upload-tag-input input {
+    width: 100%;
+    min-width: 0;
+    padding: 5px;
+    color: white;
+    background: transparent;
+    border: none;
+    outline: none;
+}
+
+.photo-upload-tag-input button {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    background: #362147;
+    color: var(--light-purple);
+    border: none;
+    border-radius: 6px;
+    font-size: 21px;
+}
+
+.photo-upload-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.photo-upload-tags button {
+    padding: 5px 12px;
+    color: var(--light-purple);
+    background: #291936;
+    border: 1px solid #593675;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.photo-upload-actions {
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.photo-upload-submit {
+    width: 100%;
+    padding: 14px;
+    color: white;
+    background: linear-gradient(
+        110deg,
+        #7028b8,
+        #9028e1,
+        #a448e5
+    );
+    border: 1px solid #a34ce8;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 5px 22px #9028e127;
+    transition: filter 0.2s, transform 0.2s;
+}
+
+.photo-upload-submit:hover {
+    filter: brightness(1.15);
+    transform: translateY(-2px);
+}
+
+.photo-upload-error {
+    color: #fca5a5;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+.photo-upload-success {
+    color: #86efac;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+/* Prilagoditev manjšim zaslonom */
+@media (max-width: 768px) {
+    .photo-upload-layout {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .photo-upload-container {
+        padding: 28px 16px;
+    }
+
+    .photo-upload-heading h1 {
+        font-size: 30px;
+    }
+
+    .photo-upload-panel {
+        padding: 20px;
+    }
+
+    .photo-upload-area {
+        min-height: 260px;
+    }
+}
