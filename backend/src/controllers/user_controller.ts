@@ -1,8 +1,14 @@
 import type { Request, Response } from "express";
-import type { UpdateProfileInput, UpdateRoleInput, UserIdParams } from "../schemas/user_schema.js";
+import type {
+    SearchUsersQuery,
+    UpdateProfileInput,
+    UpdateRoleInput,
+    UserIdParams,
+} from "../schemas/user_schema.js";
 import {
     deleteUser,
     getUserProfile,
+    searchUsers,
     updateUserAvatar,
     updateUserProfile,
     updateUserRole,
@@ -14,6 +20,13 @@ import {
     sendUnauthorized,
     sendUnsupportedImageType,
 } from "./error_responses.js";
+
+export async function getUsers(
+    request: Request<Request["params"], unknown, unknown, SearchUsersQuery>,
+    response: Response,
+) {
+    response.json(await searchUsers(request.query));
+}
 
 export async function getProfile(request: Request<UserIdParams>, response: Response) {
     const profile = await getUserProfile(request.params.id);

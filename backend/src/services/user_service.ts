@@ -1,9 +1,10 @@
 import { Prisma, type Role } from "../generated/prisma/client.js";
+import { escapeLike } from "../lib/escape_like.js";
 import { detectImageExtension } from "../lib/image_type.js";
 import { removePhotoMetadata } from "../lib/photo_processing.js";
 import { deletePhotoFiles, savePhotoFile } from "../lib/photo_storage.js";
 import { prisma } from "../lib/prisma.js";
-import type { UpdateProfileInput } from "../schemas/user_schema.js";
+import type { SearchUsersQuery, UpdateProfileInput } from "../schemas/user_schema.js";
 import { PUBLIC_USER_SELECT } from "./auth_service.js";
 
 const USER_PROFILE_SELECT = {
@@ -34,6 +35,27 @@ export async function updateUserRole(id: string, role: Role) {
         }
         throw error;
     }
+}
+
+// Poišče uporabnike po delu uporabniškega imena, ne glede na velike in male črke.
+export async function searchUsers({ search, page, limit }: SearchUsersQuery) {
+    const where: Prisma.UserWhereInput = {
+        username: { contains: escapeLike(search), mode: "insensitive" },
+    };
+
+    const [users, total] = await prisma.$transaction([
+        prisma.user.findMany({
+            where,
+            select: { id: true, username: true, avatarUrl: true },
+            // uporabniško ime je unikatno, zato je vrstni red med stranmi stalen
+            orderBy: { username: "asc" },
+            skip: (page - 1) * limit,
+            take: limit,
+        }),
+        prisma.user.count({ where }),
+    ]);
+
+    return { users, page, limit, total };
 }
 
 // Javni profil brez emaila in vloge. Vrne null, če uporabnik ne obstaja.

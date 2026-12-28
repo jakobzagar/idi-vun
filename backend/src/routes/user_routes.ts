@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
     getProfile,
+    getUsers,
     patchProfile,
     postAvatar,
     removeAccount,
@@ -12,6 +13,7 @@ import { requireAccount, requireRole } from "../middleware/require_role.js";
 import { uploadPhoto } from "../middleware/upload_photo.js";
 import { validate } from "../middleware/validate.js";
 import {
+    searchUsersSchema,
     updateProfileSchema,
     updateRoleSchema,
     userIdParamsSchema,
@@ -19,6 +21,9 @@ import {
 
 export const userRoutes = Router();
 
+// get namesto use, da javni profil na /users/:id ostane dostopen brez prijave
+userRoutes.get("/users", authenticate, requireAccount);
+userRoutes.get("/users", validate({ query: searchUsersSchema }), getUsers);
 userRoutes.get("/users/:id", validate({ params: userIdParamsSchema }), getProfile);
 userRoutes.patch(
     "/users/me",
