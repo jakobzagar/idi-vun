@@ -1,0 +1,336 @@
+/* Možnosti posamezne objave */
+.edit-post-actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 5;
+    color: #f5f2fa;
+}
+
+.edit-post-actions button,
+.edit-post-modal button,
+.edit-post-modal input,
+.edit-post-modal textarea {
+    font: inherit;
+}
+
+.edit-post-actions button,
+.edit-post-modal button {
+    cursor: pointer;
+}
+
+.edit-post-menu-button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 33px;
+    padding: 0;
+    color: white;
+    background: #100d17dc;
+    border: 1px solid #ffffff30;
+    border-radius: 8px;
+    backdrop-filter: blur(8px);
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    transition: background 0.2s;
+}
+
+.edit-post-menu-button:hover {
+    background: #382044;
+}
+
+.edit-post-menu {
+    position: absolute;
+    top: 43px;
+    right: 0;
+    min-width: 175px;
+    padding: 6px;
+    background: #1e1728;
+    border: 1px solid #543767;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px #00000080;
+}
+
+.edit-post-menu button {
+    display: block;
+    width: 100%;
+    padding: 11px 12px;
+    color: #e6d9f3;
+    text-align: left;
+    white-space: nowrap;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    transition: background 0.2s;
+}
+
+.edit-post-menu button:hover {
+    background: #372344;
+}
+
+.edit-post-menu .edit-post-menu-delete {
+    color: #f3a1af;
+}
+
+/* Pojavno okno */
+.edit-post-modal {
+    width: min(460px, calc(100% - 32px));
+    max-height: 90vh;
+    margin: auto;
+    padding: 26px;
+    color: #f5f2fa;
+    background: linear-gradient(
+        160deg,
+        #20162b,
+        #151119 65%
+    );
+    border: 1px solid #644480;
+    border-radius: 18px;
+    box-shadow: 0 20px 70px #00000090;
+    color-scheme: dark;
+    overflow-y: auto;
+}
+
+.edit-post-modal[open] {
+    animation: edit-post-appear 0.2s ease-out;
+}
+
+.edit-post-modal::backdrop {
+    background: #07050bc0;
+    backdrop-filter: blur(5px);
+}
+
+@keyframes edit-post-appear {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.edit-post-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.edit-post-header h2 {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 650;
+    letter-spacing: -0.5px;
+}
+
+.edit-post-close {
+    color: #b9afc5;
+    background: transparent;
+    border: none;
+    font-size: 27px;
+    transition: color 0.2s;
+}
+
+.edit-post-close:hover {
+    color: white;
+}
+
+/* Predogled fotografije */
+.edit-post-image {
+    display: block;
+    width: 100%;
+    height: 175px;
+    margin-bottom: 20px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #34213d;
+}
+
+/* Obrazec za urejanje */
+.edit-post-field {
+    margin-bottom: 20px;
+}
+
+.edit-post-field label {
+    display: block;
+    margin-bottom: 9px;
+    color: #f5f2fa;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.edit-post-field textarea,
+.edit-post-tag-input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+    color: white;
+    background: #100d16;
+    border: 1px solid #43334d;
+    border-radius: 9px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.edit-post-field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.edit-post-field textarea:focus,
+.edit-post-tag-input:focus-within {
+    border-color: #ab57e9;
+    box-shadow: 0 0 0 3px #ab57e916;
+}
+
+.edit-post-counter {
+    display: block;
+    margin-top: 5px;
+    color: #b1a6bc;
+    text-align: right;
+    font-size: 11px;
+}
+
+/* Oznake */
+.edit-post-tag-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+}
+
+.edit-post-tag-input input {
+    width: 100%;
+    min-width: 0;
+    padding: 5px;
+    color: white;
+    background: none;
+    border: none;
+    outline: none;
+}
+
+.edit-post-tag-input input::placeholder,
+.edit-post-field textarea::placeholder {
+    color: #a99bb5;
+}
+
+.edit-post-tag-input button {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    color: #e0bbff;
+    background: #3a254a;
+    border: none;
+    border-radius: 6px;
+    font-size: 21px;
+}
+
+.edit-post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.edit-post-tags button {
+    padding: 5px 12px;
+    color: #dbb4fa;
+    background: #291937;
+    border: 1px solid #57386f;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+/* Gumbi */
+.edit-post-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 23px;
+    padding-top: 20px;
+    border-top: 1px solid #ffffff12;
+}
+
+.edit-post-buttons button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: filter 0.2s;
+}
+
+.edit-post-buttons button:hover {
+    filter: brightness(1.15);
+}
+
+.edit-post-cancel {
+    color: #efdfed;
+    background: #211b28;
+    border: 1px solid #44394e;
+}
+
+.edit-post-save {
+    color: white;
+    background: linear-gradient(
+        110deg,
+        #7928bd,
+        #9028e1,
+        #a13be4
+    );
+    border: 1px solid #aa53ed;
+    box-shadow: 0 4px 20px #9028e122;
+}
+
+.edit-post-delete {
+    color: white;
+    background: #a62d47;
+    border: 1px solid #ce4964;
+}
+
+.edit-post-delete-message {
+    margin: 0;
+    color: #c8becf;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.edit-post-error {
+    color: #fca5a5;
+    font-size: 13px;
+}
+
+.edit-post-modal button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Prilagoditev mobilnim napravam */
+@media (max-width: 480px) {
+    .edit-post-modal {
+        padding: 20px;
+    }
+
+    .edit-post-image {
+        height: 140px;
+    }
+
+    .edit-post-header h2 {
+        font-size: 20px;
+    }
+
+    .edit-post-buttons button {
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .edit-post-modal[open] {
+        animation: none;
+    }
+}
