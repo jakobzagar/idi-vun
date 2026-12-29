@@ -1,0 +1,82 @@
+services:
+    database:
+        image: postgres:17-alpine
+        environment:
+            POSTGRES_DB: idi_vun_test
+            POSTGRES_USER: tester
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+        tmpfs:
+            - /var/lib/postgresql/data
+        networks:
+            - data
+        healthcheck:
+            test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "tester", "-d", "idi_vun_test"]
+            interval: 2s
+            timeout: 3s
+            retries: 30
+
+    migrations:
+        build:
+            context: .
+            dockerfile: prisma/Dockerfile
+        environment:
+            DATABASE_URL: &database_url postgresql://tester:${POSTGRES_PASSWORD}@database:5432/idi_vun_test
+        networks:
+            - data
+        depends_on:
+            database:
+                condition: service_healthy
+
+    backend:
+        build:
+            context: .
+            dockerfile: backend/Dockerfile
+            target: production
+        environment:
+            DATABASE_URL: *database_url
+            FRONTEND_URL: http://frontend
+            JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?}
+            JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?}
+        networks:
+            - web
+            - data
+        depends_on:
+            migrations:
+                condition: service_completed_successfully
+
+    frontend:
+        build:
+            context: .
+            dockerfile: frontend/Dockerfile
+            target: production
+        networks:
+            - web
+        depends_on:
+            backend:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/api/health"]
+            interval: 2s
+            timeout: 3s
+            retries: 15
+
+    tests:
+        image: node:24-alpine
+        user: node
+        working_dir: /tests
+        volumes:
+            - ./tests/integration:/tests:ro
+        environment:
+            TEST_BASE_URL: http://frontend
+        command: ["node", "--test", "*.test.mjs"]
+        networks:
+            - web
+        depends_on:
+            frontend:
+                condition: service_healthy
+
+networks:
+    web:
+        driver: bridge
+    data:
+        driver: bridge
