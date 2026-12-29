@@ -63,6 +63,70 @@
     background: #ab57e9;
 }
 
+.main-page .account-menu {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 16px;
+    max-width: 38%;
+    font-size: 14px;
+}
+
+.main-page .account-name {
+    color: var(--purple-light);
+    font-weight: 600;
+    max-width: 20ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.main-page .account-menu .login-button {
+    grid-column: 2;
+    white-space: nowrap;
+}
+
+.main-page .account-error {
+    grid-column: 1 / -1;
+    text-align: right;
+}
+
+.main-page .account-menu button {
+    cursor: pointer;
+}
+
+.main-page .account-menu button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.main-page .account-menu :focus-visible {
+    outline: 2px solid var(--purple-light);
+    outline-offset: 4px;
+}
+
+@media (max-width: 800px) {
+    .main-page .main-header {
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .main-page .main-navigation {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .main-page .account-menu {
+        max-width: calc(100% - 112px);
+        column-gap: 8px;
+    }
+
+    .main-page .account-menu .login-button {
+        padding: 12px;
+    }
+}
+
 .main-content {
     max-width: 1600px;
     margin: auto;
@@ -857,20 +921,8 @@
 }
 
 @media (max-width: 600px) {
-    .main-page .main-header {
-        flex-wrap: wrap;
-        gap: 15px;
-    }
-
     .main-page .main-navigation {
-        order: 3;
-        width: 100%;
-        justify-content: center;
         gap: 20px;
-    }
-
-    .main-page .login-button {
-        margin-left: auto;
     }
 
     .extra-grid {

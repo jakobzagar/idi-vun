@@ -1,9 +1,9 @@
 import { loginSchema, registerSchema } from '@idi-vun/shared'
 import { useState, type FormEvent } from 'react'
+import { submitAccount } from './auth_api'
 
 type Mode = 'login' | 'register'
 const MODES: Mode[] = ['login', 'register']
-const REQUEST_TIMEOUT_MS = 15_000
 
 const FIELD_LABELS = {
     username: 'Uporabniško ime',
@@ -27,10 +27,6 @@ const FORM_FIELDS: Record<Mode, Field[]> = {
     login: ['email', 'password'],
     register: ['username', 'email', 'password', 'confirm'],
 }
-
-// Vite v razvoju zahteve na /api posreduje zalednemu strežniku.
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '')
-const ENDPOINTS = { login: API_BASE_URL + '/auth/login', register: API_BASE_URL + '/auth/register' }
 
 function readForm(form: HTMLFormElement) {
     const data = new FormData(form)
@@ -88,35 +84,26 @@ async function sendForm(values: FormValues, mode: Mode): Promise<SubmitResult> {
     const payload = isLogin ? { email, password } : { username, email, password }
 
     try {
-        const response = await fetch(ENDPOINTS[mode], {
-            method: 'POST',
-            credentials: 'include',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify(payload),
-            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-        })
-        const isJson = response.headers.get('content-type')?.includes('application/json')
-        const result = isJson ? await response.json().catch(() => null) : null
-        if (
-            response.status === 404 ||
-            response.status >= 500 ||
-            (response.ok && response.status !== 204 && !result)
-        ) {
+        const { status, ok, error } = await submitAccount(mode, payload)
+        if (status === 404 || status >= 500) {
             return { failure: 'Storitev trenutno ni na voljo. Poskusi pozneje.' }
-        } else if (response.status === 429) {
-            return { failure: 'Preveč poskusov. Počakaj nekaj minut in poskusi znova.' }
-        } else if (isLogin && response.status === 401) {
-            return { failure: 'E-poštni naslov ali geslo ni pravilno.' }
-        } else if (!isLogin && response.status === 409) {
-            return { failure: 'Uporabniško ime ali e-poštni naslov je že v uporabi.' }
-        } else if (!response.ok || result?.success === false || result?.error) {
-            return {
-                failure: result?.error?.message || 'Preveri vnesene podatke in poskusi znova.',
-                errors: readFieldErrors(result?.error?.fields, mode),
-            }
-        } else {
-            return { failure: '' }
         }
+        if (status === 429) {
+            return { failure: 'Preveč poskusov. Počakaj nekaj minut in poskusi znova.' }
+        }
+        if (isLogin && status === 401) {
+            return { failure: 'E-poštni naslov ali geslo ni pravilno.' }
+        }
+        if (!isLogin && status === 409) {
+            return { failure: 'Uporabniško ime ali e-poštni naslov je že v uporabi.' }
+        }
+        if (!ok) {
+            return {
+                failure: error?.message || 'Preveri vnesene podatke in poskusi znova.',
+                errors: readFieldErrors(error?.fields, mode),
+            }
+        }
+        return { failure: '' }
     } catch {
         return { failure: 'Povezava s strežnikom ni uspela. Poskusi znova.' }
     }
@@ -127,11 +114,13 @@ function FormInput({
     mode,
     error,
     onClearError,
+    defaultEmail,
 }: {
     name: Field
     mode: Mode
     error?: string
     onClearError: () => void
+    defaultEmail: string
 }) {
     const [isVisible, setIsVisible] = useState(false)
     const isPassword = name === 'password' || name === 'confirm'
@@ -162,6 +151,7 @@ function FormInput({
                 <input
                     id={id}
                     name={name}
+                    defaultValue={name === 'email' ? defaultEmail : undefined}
                     required
                     autoComplete={autoComplete}
                     type={type}
@@ -197,17 +187,20 @@ function AuthForm({
     active,
     pending,
     setPending,
+    registeredEmail,
+    onSuccess,
 }: {
     mode: Mode
     active: boolean
     pending: boolean
     setPending: (value: boolean) => void
+    registeredEmail: string
+    onSuccess: (email: string) => void
 }) {
     const isLogin = mode === 'login'
     const [errors, setErrors] = useState<FieldErrors>({})
     const [failure, setFailure] = useState('')
-    const [success, setSuccess] = useState(false)
-    const [formVersion, setFormVersion] = useState(0)
+    const [showNotice, setShowNotice] = useState(isLogin && !!registeredEmail)
     const isSubmitting = active && pending
     const buttonLabel = isLogin ? 'Prijavi se' : 'Registriraj se'
 
@@ -219,7 +212,7 @@ function AuthForm({
         const validationErrors = validateForm(values, mode)
         setErrors(validationErrors)
         setFailure('')
-        setSuccess(false)
+        setShowNotice(false)
 
         const firstInvalidField = FORM_FIELDS[mode].find((name) => validationErrors[name])
         if (firstInvalidField) {
@@ -244,13 +237,11 @@ function AuthForm({
             return
         }
 
-        // Nova polja po uspehu skrijejo tudi prej razkriti gesli.
-        setFormVersion((previous) => previous + 1)
-        setSuccess(true)
+        onSuccess(values.email)
     }
 
     function clearError(name: Field) {
-        setSuccess(false)
+        setShowNotice(false)
         setFailure('')
         const updatedErrors = { ...errors }
         delete updatedErrors[name]
@@ -271,7 +262,8 @@ function AuthForm({
             <fieldset disabled={isSubmitting}>
                 {FORM_FIELDS[mode].map((name) => (
                     <FormInput
-                        key={name + formVersion}
+                        key={name}
+                        defaultEmail={isLogin ? registeredEmail : ''}
                         name={name}
                         mode={mode}
                         error={errors[name]}
@@ -287,15 +279,24 @@ function AuthForm({
                 {failure}
             </p>
             <p role="status">
-                {success && (isLogin ? 'Prijava je uspela.' : 'Račun je ustvarjen. Zdaj se lahko prijaviš.')}
+                {showNotice && 'Račun je ustvarjen. Za prijavo vnesi geslo.'}
             </p>
         </form>
     )
 }
 
-export default function App() {
+export default function App({ onLogin }: { onLogin: () => void }) {
     const [mode, setMode] = useState<Mode>('login')
     const [pending, setPending] = useState(false)
+    const [registeredEmail, setRegisteredEmail] = useState('')
+
+    function handleRegistration(email: string) {
+        // Sprememba ključa ponastavi oba obrazca, prenesemo le e-poštni naslov.
+        setRegisteredEmail(email)
+        setMode('login')
+        requestAnimationFrame(() => document.getElementById('login-password')?.focus())
+    }
+
     return (
         <main className="iv" lang="sl">
             <style>{STYLES}</style>
@@ -320,7 +321,9 @@ export default function App() {
                 <div className="iv-stage">
                     {MODES.map((formMode) => (
                         <AuthForm
-                            key={formMode}
+                            key={formMode + registeredEmail}
+                            registeredEmail={registeredEmail}
+                            onSuccess={formMode === 'login' ? onLogin : handleRegistration}
                             mode={formMode}
                             active={mode === formMode}
                             pending={pending}
