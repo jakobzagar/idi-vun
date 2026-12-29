@@ -28,15 +28,21 @@ jobs:
                   ref: ${{ env.REVISION }}
                   persist-credentials: false
 
-            - name: Build both production images
+            - name: Build production images
               shell: bash
               run: |
-                  for service in frontend backend; do
-                      docker build --target production --file "$service/Dockerfile" \
+                  buildImage() {
+                      local service=$1
+                      shift
+                      docker build "$@" \
                           --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
                           --label "org.opencontainers.image.revision=$REVISION" \
                           --tag "ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr "[:upper:]" "[:lower:]")-$service:$REVISION" .
-                  done
+                  }
+
+                  buildImage frontend --file frontend/Dockerfile --target production
+                  buildImage backend --file backend/Dockerfile --target production
+                  buildImage migrations --file prisma/Dockerfile
 
             - name: Publish commit tags and update latest
               shell: bash
@@ -47,7 +53,7 @@ jobs:
                   echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
                   trap 'docker logout ghcr.io' EXIT
 
-                  for service in frontend backend; do
+                  for service in frontend backend migrations; do
                       docker push "$registry-$service:$REVISION"
                   done
 
@@ -58,7 +64,7 @@ jobs:
                       exit 0
                   fi
 
-                  for service in frontend backend; do
+                  for service in frontend backend migrations; do
                       docker tag "$registry-$service:$REVISION" "$registry-$service:latest"
                       docker push "$registry-$service:latest"
                   done
