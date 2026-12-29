@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { getUsername, logout } from './auth_api'
 import './main_page.css'
 
 type EventItem = {
@@ -149,6 +150,61 @@ function createMapPath(geometry: MapGeometry) {
             }).join(' ') + ' Z'
         ).join(' ')
     ).join(' ')
+}
+
+function AccountMenu() {
+    const [username, setUsername] = useState<string | null>(null)
+    const [loading, setLoading] = useState(true)
+    const [loggingOut, setLoggingOut] = useState(false)
+    const [error, setError] = useState('')
+
+    useEffect(() => {
+        let active = true
+        getUsername()
+            .then((name) => {
+                if (active) setUsername(name)
+            })
+            .catch(() => {
+                if (active) setError('Prijave ni bilo mogoče preveriti. Osveži stran.')
+            })
+            .finally(() => {
+                if (active) setLoading(false)
+            })
+        return () => {
+            active = false
+        }
+    }, [])
+
+    async function handleLogout() {
+        setLoggingOut(true)
+        setError('')
+        try {
+            await logout()
+            setUsername(null)
+        } catch {
+            setError('Odjava ni uspela. Poskusi znova.')
+        } finally {
+            setLoggingOut(false)
+        }
+    }
+
+    if (loading) return <span role="status">Preverjam prijavo …</span>
+
+    return (
+        <div className="account-menu">
+            {username ? (
+                <>
+                    <span className="account-name" title={username}>{username}</span>
+                    <button className="login-button" type="button" onClick={handleLogout} disabled={loggingOut}>
+                        {loggingOut ? 'Odjavljam …' : 'Odjavi se'}
+                    </button>
+                </>
+            ) : (
+                <a href="/login" className="login-button">Prijavi se</a>
+            )}
+            {error && <span className="account-error" role="alert">{error}</span>}
+        </div>
+    )
 }
 
 export function MainPage() {
@@ -304,9 +360,7 @@ export function MainPage() {
                     </button>
                 </nav>
 
-                <a href="/login" className="login-button">
-                    Prijavi se
-                </a>
+                <AccountMenu />
             </header>
 
             <main className="main-content">

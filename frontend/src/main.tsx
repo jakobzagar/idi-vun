@@ -17,15 +17,25 @@ if (!rootElement) {
     throw new Error('Root element is missing')
 }
 
+const root = createRoot(rootElement)
+
+function showHome() {
+    // Brez ponovnega nalaganja strani ohranimo dostopni žeton v pomnilniku.
+    window.history.replaceState(null, '', '/')
+    renderPage()
+}
+
 function getPage() {
     const path = window.location.pathname
-    if (path === '/login') return <App />
+    if (path === '/login' || path === '/login/') return <App onLogin={showHome} />
     if (path === '/events/new' || path === '/events/new/') return <CreateEventPage />
     if (path === '/gallery' || path === '/gallery/') return <GalleryPage />
     if (/^\/event\/\d+\/?$/.test(path)) return <EventDetailsPage />
     return <MainPage />
 }
 
-createRoot(rootElement).render(
-    <StrictMode>{getPage()}</StrictMode>,
-)
+function renderPage() {
+    root.render(<StrictMode>{getPage()}</StrictMode>)
+}
+
+renderPage()
