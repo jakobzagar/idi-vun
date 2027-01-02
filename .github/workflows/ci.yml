@@ -10,7 +10,7 @@ permissions:
     contents: read
 
 concurrency:
-    group: ci-${{ github.event.pull_request.number || github.run_id }}
+    group: ci-${{ github.ref }}
     cancel-in-progress: true
 
 jobs:
@@ -18,29 +18,10 @@ jobs:
         name: Code checks and build
         runs-on: ubuntu-latest
         timeout-minutes: 10
-        outputs:
-            publish: ${{ steps.changes.outputs.publish }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
-                  fetch-depth: ${{ github.event_name == 'push' && '0' || '1' }}
-
-            - name: Check for changes outside Markdown files
-              id: changes
-              if: github.event_name == 'push'
-              shell: bash
-              env:
-                  BEFORE: ${{ github.event.before }}
-              run: |
-                  # Primerjamo celoten push, tudi če vsebuje več commitov.
-                  if [[ "$BEFORE" != 0000000000000000000000000000000000000000 ]]; then
-                      changes=$(git diff --name-only --no-renames "$BEFORE" "$GITHUB_SHA" -- ':(exclude,glob)**/*.md')
-                      if [[ -z "$changes" ]]; then
-                          exit 0
-                      fi
-                  fi
-                  echo "publish=true" >> "$GITHUB_OUTPUT"
 
             - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
@@ -64,11 +45,3 @@ jobs:
                   package-manager-cache: false
 
             - run: npm run test:integration
-
-    cd:
-        needs: [quality, integration]
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.quality.outputs.publish == 'true'
-        permissions:
-            contents: read
-            packages: write
-        uses: ./.github/workflows/cd.yml
