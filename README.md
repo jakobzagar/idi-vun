@@ -191,7 +191,7 @@ Za lokalno preverjanje z že nameščenimi odvisnostmi uporabi `npm run quality`
 
 ## Neprekinjena dostava (CD)
 
-[CD](.github/workflows/cd.yml) po uspešnem CI za push na `main` prevzame preverjeni commit in zgradi slike frontenda, backenda in migracij Prisma. Pri pull requestih, preklicanem ali neuspešnem CI se objava ne izvede.
+[CD](.github/workflows/cd.yml) po uspešnem CI za push na `main` prevzame preverjeni commit in zgradi slike frontenda, backenda in migracij Prisma. Če se v celotnem pushu spremenijo samo datoteke `.md`, se preverjanja CI in integracijski testi izvedejo, CD pa preskoči gradnjo in objavo. Pri pull requestih, preklicanem ali neuspešnem CI se objava ne izvede.
 
 Za objavo uporablja samodejni `GITHUB_TOKEN` z dovoljenjema `contents: read` in `packages: write`. Za obstoječe pakete v GHCR mora imeti repozitorij pravico pisanja. Za prenos zasebnih slik se najprej prijavi v GHCR z računom, ki ima pravico branja paketov.
 
@@ -204,7 +204,7 @@ docker pull "ghcr.io/jakobzagar/idi-vun-backend:$revision"
 docker pull "ghcr.io/jakobzagar/idi-vun-migrations:$revision"
 ```
 
-Po objavi vseh treh oznak s polnim SHA se oznake `latest` posodobijo le, če je preverjeni commit še vedno na vrhu veje `main`. Za ponovni poskus objave ponovno zaženi CI za ustrezni push. CD ne izvaja migracij ali namestitve na strežnik.
+Po objavi vseh treh oznak s polnim SHA se oznake `latest` posodobijo le, če se vsebina veje `main` od preverjene različice razlikuje kvečjemu v datotekah `.md`. Za ponovni poskus objave ponovno zaženi CI za ustrezni push. CD ne izvaja migracij ali namestitve na strežnik.
 
 ## Integracijski testi
 

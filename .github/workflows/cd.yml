@@ -1,10 +1,7 @@
 name: CD
 
 on:
-    workflow_run:
-        workflows: [CI]
-        types: [completed]
-        branches: [main]
+    workflow_call:
 
 permissions:
     contents: read
@@ -13,15 +10,11 @@ permissions:
 jobs:
     publish:
         name: Publish production images to GHCR
-        if: >-
-            github.event.workflow_run.conclusion == 'success' &&
-            github.event.workflow_run.event == 'push' &&
-            github.event.workflow_run.head_repository.full_name == github.repository
         runs-on: ubuntu-latest
         timeout-minutes: 20
         concurrency: cd-main
         env:
-            REVISION: ${{ github.event.workflow_run.head_sha }}
+            REVISION: ${{ github.sha }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -57,10 +50,11 @@ jobs:
                       docker push "$registry-$service:$REVISION"
                   done
 
-                  # Ponovni zagon starejšega CI ne sme prepisati novejše različice.
-                  mainSha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
-                  if [[ "$mainSha" != "$REVISION" ]]; then
-                      echo "main se je spremenil, oznaka latest ostane nespremenjena."
+                  # Novejši popravki dokumentacije ne smejo preprečiti posodobitve latest.
+                  git -c credential.helper='!gh auth git-credential' fetch --depth=1 origin refs/heads/main
+                  changes=$(git diff --name-only --no-renames "$REVISION" FETCH_HEAD -- ':(exclude,glob)**/*.md')
+                  if [[ -n "$changes" ]]; then
+                      echo "Na main so novejše spremembe zunaj dokumentacije, latest ostane nespremenjen."
                       exit 0
                   fi
 
