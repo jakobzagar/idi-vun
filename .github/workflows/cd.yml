@@ -1,0 +1,70 @@
+name: CD
+
+on:
+    workflow_run:
+        workflows: [CI]
+        types: [completed]
+        branches: [main]
+
+permissions:
+    contents: read
+    packages: write
+
+jobs:
+    publish:
+        name: Publish production images to GHCR
+        if: >-
+            github.event.workflow_run.conclusion == 'success' &&
+            github.event.workflow_run.event == 'push' &&
+            github.event.workflow_run.head_repository.full_name == github.repository
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        concurrency: cd-main
+        env:
+            REVISION: ${{ github.event.workflow_run.head_sha }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: ${{ env.REVISION }}
+                  persist-credentials: false
+
+            - name: Build production images
+              shell: bash
+              run: |
+                  buildImage() {
+                      local service=$1
+                      shift
+                      docker build "$@" \
+                          --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+                          --label "org.opencontainers.image.revision=$REVISION" \
+                          --tag "ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr "[:upper:]" "[:lower:]")-$service:$REVISION" .
+                  }
+
+                  buildImage frontend --file frontend/Dockerfile --target production
+                  buildImage backend --file backend/Dockerfile --target production
+                  buildImage migrations --file prisma/Dockerfile
+
+            - name: Publish commit tags and update latest
+              shell: bash
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  registry="ghcr.io/$(echo "$GITHUB_REPOSITORY" | tr "[:upper:]" "[:lower:]")"
+                  echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+                  trap 'docker logout ghcr.io' EXIT
+
+                  for service in frontend backend migrations; do
+                      docker push "$registry-$service:$REVISION"
+                  done
+
+                  # Ponovni zagon starejšega CI ne sme prepisati novejše različice.
+                  mainSha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+                  if [[ "$mainSha" != "$REVISION" ]]; then
+                      echo "main se je spremenil, oznaka latest ostane nespremenjena."
+                      exit 0
+                  fi
+
+                  for service in frontend backend migrations; do
+                      docker tag "$registry-$service:$REVISION" "$registry-$service:latest"
+                      docker push "$registry-$service:latest"
+                  done

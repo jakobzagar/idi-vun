@@ -14,7 +14,7 @@ Projekt ima pripravljeno osnovno razvojno okolje:
 - npm workspaces s skupnim korenskim `package-lock.json`.
 - Preverjanje tipov, ESLint in produkcijska gradnja za obe aplikaciji.
 
-Paket `shared` vsebuje sheme Zod, s katerimi frontend in backend preverjata podatke po istih pravilih. Frontend še ne prikazuje dogodkov. Mapa za GitHub Actions je pripravljena, CI workflow še ni dodan.
+Paket `shared` vsebuje sheme Zod, s katerimi frontend in backend preverjata podatke po istih pravilih. GitHub Actions preveri spremembe in po uspešnem CI na veji `main` objavi slike frontenda, backenda in migracij v GitHub Container Registry (GHCR).
 
 ## Načrtovane funkcionalnosti
 
@@ -188,6 +188,23 @@ Za gradnjo posamezne aplikacije uporabi `npm run build:frontend` ali `npm run bu
 - **Docker Compose integration tests** preveri konfiguracijo Compose, zgradi produkcijski sliki frontenda in backenda ter sliko za migracije in zažene integracijske teste.
 
 Za lokalno preverjanje z že nameščenimi odvisnostmi uporabi `npm run quality`. Manjkajoče datoteke `.env` se ustvarijo samodejno.
+
+## Neprekinjena dostava (CD)
+
+[CD](.github/workflows/cd.yml) po uspešnem CI za push na `main` prevzame preverjeni commit in zgradi slike frontenda, backenda in migracij Prisma. Pri pull requestih, preklicanem ali neuspešnem CI se objava ne izvede.
+
+Za objavo uporablja samodejni `GITHUB_TOKEN` z dovoljenjema `contents: read` in `packages: write`. Za obstoječe pakete v GHCR mora imeti repozitorij pravico pisanja. Za prenos zasebnih slik se najprej prijavi v GHCR z računom, ki ima pravico branja paketov.
+
+Za prenos vseh treh slik iste različice v lokalni kopiji repozitorija izberi commit z uspešno objavo.
+
+```bash
+revision=$(git rev-parse HEAD)
+docker pull "ghcr.io/jakobzagar/idi-vun-frontend:$revision"
+docker pull "ghcr.io/jakobzagar/idi-vun-backend:$revision"
+docker pull "ghcr.io/jakobzagar/idi-vun-migrations:$revision"
+```
+
+Po objavi vseh treh oznak s polnim SHA se oznake `latest` posodobijo le, če je preverjeni commit še vedno na vrhu veje `main`. Za ponovni poskus objave ponovno zaženi CI za ustrezni push. CD ne izvaja migracij ali namestitve na strežnik.
 
 ## Integracijski testi
 
